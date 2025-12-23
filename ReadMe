@@ -4,15 +4,14 @@ Description
 
 -   Projet de cours : un rogue-like rétro développé dans le cadre du module CDA.
 -   Objectif : implémenter les mécaniques de base d'un rogue-like (génération procédurale, système de combat, inventaire, sauvegarde).
+-   Language : PHP
 
 Arborescence importante
 
 -   Diagrammes de conception : ./diagram/
--   Documents et sujet : ./docs/ (voir liens ci‑dessous)
 
 Liens utiles
 
--   Documents du groupe / livrables : ./docs/
 -   Diagrammes de conception : ./diagram/
 
 Installation / Compilation (générique)
@@ -34,4 +33,5 @@ Licence
 
 Notes
 
--   Mettre à jour les chemins relatifs vers ./docs/ et ./diagram/ si l'organisation des fichiers change.
+-   Mettre à jour les chemins relatifs vers ./diagram/ si l'organisation des fichiers change.
+-   Mettre à jour la doc

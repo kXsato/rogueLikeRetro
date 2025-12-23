@@ -1,21 +1,146 @@
 classDiagram
-    Animal <|-- Duck
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : +int age
-    Animal : +String gender
-    Animal: +isMammal()
-    Animal: +mate()
-    class Duck{
-      +String beakColor
-      +swim()
-      +quack()
-    }
-    class Fish{
-      -int sizeInFeet
-      -canEat()
-    }
-    class Zebra{
-      +bool is_wild
-      +run()
-    }
+
+Entity <|-- Actor
+Entity <|-- Monster
+Entity <|-- Player
+
+Item <|-- Stats
+Item <|-- Consumable
+
+Map <|-- Tile
+  
+Position <|-- Entity
+Position<|-- Item
+Position<|-- Tile
+
+LevelManager ..>Map
+
+Action Player ..>Player
+
+CombatManager ..> Actor
+
+BonusManager ..> Player
+
+EntityFactory ..> Monster
+EntityFactory ..> Item
+
+IMonsterMoveStrategy ..> Monster
+
+class Game {
+  - currentState : State
+  - stateStack : List~State~
+  - running : bool
+  - player : Player
+  - map : Map
+  - combatManager : CombatManager
+  - levelManager : LevelManager
+  - inventory : Inventory
+
+  + startGame(config?)
+  + update(dt)
+  + render(ctx)
+  + handleInput(event)
+  + changeState(nextState : State, immediate=false, payload=null)
+  + pushState(state : State)
+  + popState()
+  + quitGame()
+  + getCurrentState() : State
+}
+
+class State {
+  <<interface>>
+  + enter(game, payload?)
+  + exit(game)
+  + update(game, dt)
+  + render(game, ctx)
+  + handleInput(game, event)
+}
+
+class ExplorationState
+class CombatState
+class InventoryState
+class MainMenuState
+
+Game "1" --> "1" State : currentState
+Game "1" o-- "*" State : stateStack
+ExplorationState ..|> State
+CombatState ..|> State
+InventoryState ..|> State
+MainMenuState ..|> State
+
+Game ..> CombatManager
+Game ..> LevelManager
+Game ..> EntityFactory
+Game ..> Map
+Game ..> Player
+Game ..> Inventory
+
+
+class Map{
+  grille de la map 
+  contient des Tile
+}
+class Tile{
+  obstacle
+}
+    
+class Position{
+  positionX
+  positionY
+}
+
+class Entity{
+  Hp
+  Armor
+  Lvl
+  Speed
+  Damage
+}
+class Actor{
+  stat
+}
+class Monster{
+
+}
+class Player{
+
+}
+class ActionPlayer{
+  gère les action du joueur
+}
+
+class Item{}
+class Stats{
+  equipment qui donne des stats
+}
+class Consumable{
+  potion qui rend de la vie
+}
+
+class LevelManager {
+  gère que le lvl tourne bien
+  exemple méthode
+  + deleteObject()
+}
+class CombatManager {
+  gère les combats
+}
+
+class BonusManager {
+  gère et attribue les stats drop par joueur
+
+  + addStat()
+}
+
+class EntityFactory{
+  gère la création de mob et d'item
+  + createMonster(level)
+  + createItem()
+}
+
+class IMonsterMoveStrategy{
+  gère l'ia 
+  methods pour se déplacer
+  + randomMove()
+  + chasePlayer()
+}

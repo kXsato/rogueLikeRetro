@@ -158,6 +158,11 @@ classDiagram
         +walkTowardPlayer(monster, player, map)
         +randomMove(monster, map)
     }
+    
+    class IPlayerStrategy{
+        +stayInPlace(player: Player, map: Map)
+        +Move(player: Player, direction, map: Map)
+    }
 
     %% --- RELATIONS ---
     Game "1" -- "1" State : currentState
@@ -171,6 +176,7 @@ classDiagram
     Player "1" -- "1" ActionPlayer : uses
     
     Item "1" --> "1" IItemEffect : strategy
+    Player "1" --> "1" IPlayerStrategy : strategy
 
 
     Monster "1" --> "1" IMonsterMoveStrategy : strategy

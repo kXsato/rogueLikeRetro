@@ -123,7 +123,7 @@ classDiagram
 
 
     %% --- MANAGERS & FACTORY ---
-    class EntityFactory {
+    class MonsterFactory {
         +createMonster(level): Monster
     }
 
@@ -133,6 +133,8 @@ classDiagram
     }
 
     class LevelManager {
+        <<Singleton>>
+        +getInstance() : LevelManager
         +deleteObject() : void
         +adaptDifficulty() : void
         +generateMap(level): Map
@@ -168,7 +170,6 @@ classDiagram
     Game "1" -- "1" State : currentState
     ExplorationState ..|> State
     CombatState ..|> State
-    InventoryState ..|> State
     MainMenuState ..|> State
 
     Entity <|-- Monster
@@ -187,9 +188,10 @@ classDiagram
     Map "1" *-- "*" Tile
     
     PositionManager ..> Position
-    EntityFactory ..> Monster
-    EntityFactory ..> Item
+    MonsterFactory ..> Monster
+    ItemFactory ..> Item
     LevelManager ..> Map
     CombatManager ..> Entity
     BonusManager ..> Player
+    Game ..> LevelManager
     Game "1" -- "1" TimeManager

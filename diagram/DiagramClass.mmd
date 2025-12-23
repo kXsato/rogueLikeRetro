@@ -8,7 +8,6 @@ classDiagram
       - map : Map
       - combatManager : CombatManager
       - levelManager : LevelManager
-      - inventory : Inventory
       + startGame(config?)
       + update(dt)
       + render(ctx)
@@ -165,7 +164,7 @@ classDiagram
     Tile "1" --> "1" Position : possède
     Map "1" *-- "*" Tile : contient
     Map "1" o-- "*" Item : items au sol
-    Inventory "1" o-- "*" Item : contient
+
     
     %% Entity Specialization
     Entity <|-- Monster

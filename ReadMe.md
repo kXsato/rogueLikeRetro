@@ -13,7 +13,9 @@ Arborescence importante
 Liens utiles
 
 -   Diagrammes de conception : ./diagram/
--   Doc Mermaid : [https://docs.mermaidchart.com/mermaid-oss/intro/index.html]
+-   Doc Mermaid : https://docs.mermaidchart.com/mermaid-oss/intro/index.html
+-   mail du prof j.eritzing@gmail.com
+-   linkedin [Jonathan Eritzian](https://www.linkedin.com/in/jeritzian/)
 
 Installation / Compilation (générique)
 

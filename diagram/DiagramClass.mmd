@@ -132,7 +132,8 @@ classDiagram
 
     class IMonsterMoveStrategy {
         <<interface>>
-        +move(monster, player, map)
+        +chaseUser(monster, player, map)
+        +wander(monster, map)
     }
 
     %% --- RELATIONS ---

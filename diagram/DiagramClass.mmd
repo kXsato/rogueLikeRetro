@@ -31,8 +31,25 @@ classDiagram
     }
 
     class ExplorationState
-    class CombatState
-    class InventoryState
+
+    class CombatState{
+        - player : Player
+        - enemy : Monster
+        - combatManager : CombatManager
+        - phase : string
+        - rewards : Items[];
+
+        +enter(game, payload?)
+        +exit(game)
+        +update(game, dt)
+        +render(game, ctx)
+        +handleInput(game, event)
+
+        +startCombat(player: Player, enemy: Monster)
+        +checkEndConditions() : bool
+        +applyRewards(player: Player)
+    }
+    
     class MainMenuState
 
     %% --- SYSTÈME DE POSITION & MAP ---
@@ -112,15 +129,17 @@ classDiagram
     }
 
     class LevelManager {
-        +deleteObject()
+        +deleteObject() : void
+        +adaptDifficulty() : void
+        +generateMap(level): Map
     }
 
     class CombatManager {
-        +resolveAttack(attacker, defender)
+        +resolveAttack(attacker, defender) : void
     }
 
     class BonusManager {
-        +addStat(player: Player)
+        +addStat(player: Player) : void
     }
 
     class TimeManager {

@@ -1,146 +1,166 @@
 classDiagram
+    %% --- CLASSES EXISTANTES (NON MODIFIÉES) ---
+    class Game {
+      - currentState : State
+      - stateStack : List~State~
+      - running : bool
+      - player : Player
+      - map : Map
+      - combatManager : CombatManager
+      - levelManager : LevelManager
+      - inventory : Inventory
 
-Entity <|-- Actor
-Entity <|-- Monster
-Entity <|-- Player
+      + startGame(config?)
+      + update(dt)
+      + render(ctx)
+      + handleInput(event)
+      + changeState(nextState : State, immediate=false, payload=null)
+      + pushState(state : State)
+      + popState()
+      + quitGame()
+      + getCurrentState() : State
+    }
 
-Item <|-- Stats
-Item <|-- Consumable
+    class State {
+      <<interface>>
+      + enter(game, payload?)
+      + exit(game)
+      + update(game, dt)
+      + render(game, ctx)
+      + handleInput(game, event)
+    }
 
-Map <|-- Tile
-  
-Position <|-- Entity
-Position<|-- Item
-Position<|-- Tile
+    class ExplorationState
+    class CombatState
+    class InventoryState
+    class MainMenuState
 
-LevelManager ..>Map
+    %% --- SYSTÈME DE POSITION & MAP ---
+    class Position {
+        +int x
+        +int y
+        +equals(other: Position) bool
+        +distanceTo(other: Position) float
+    }
 
-Action Player ..>Player
+    class PositionManager {
+        -entityPositions : Map~Entity, Position~
+        -occupancyGrid : Entity[][]
+        +moveEntity(entity: Entity, newPos: Position) bool
+        +isOccupied(pos: Position) bool
+        +getEntityAt(pos: Position) Entity
+    }
 
-CombatManager ..> Actor
+    class Map {
+        -width : int
+        -height : int
+        -tiles : Tile[][]
+        +isWalkable(pos: Position) bool
+    }
 
-BonusManager ..> Player
+    class Tile {
+        +bool isObstacle
+        +char symbol
+    }
 
-EntityFactory ..> Monster
-EntityFactory ..> Item
+    %% --- ENTITÉS & ACTEURS ---
+    class Entity {
+        +Position pos
+        +string name
+        +char symbol
+        +int hp
+        +int armor
+        +int lvl
+        +int speed
+        +int damage
+        +int exp
+    }
 
-IMonsterMoveStrategy ..> Monster
+    class Player {
+        +updateExp(amount: int)
+    }
 
-class Game {
-  - currentState : State
-  - stateStack : List~State~
-  - running : bool
-  - player : Player
-  - map : Map
-  - combatManager : CombatManager
-  - levelManager : LevelManager
-  - inventory : Inventory
+    class Monster {
+        -IMonsterMoveStrategy moveStrategy
+    }
 
-  + startGame(config?)
-  + update(dt)
-  + render(ctx)
-  + handleInput(event)
-  + changeState(nextState : State, immediate=false, payload=null)
-  + pushState(state : State)
-  + popState()
-  + quitGame()
-  + getCurrentState() : State
-}
+    class ActionPlayer {
+        +move(direction)
+        +attack(target: Entity)
+        +useItem(item: Item)
+    }
 
-class State {
-  <<interface>>
-  + enter(game, payload?)
-  + exit(game)
-  + update(game, dt)
-  + render(game, ctx)
-  + handleInput(game, event)
-}
+    %% --- ITEMS & STRATÉGIE ---
+    class Item {
+        +string name
+        +IItemEffect effect
+        +use(target: Entity)
+    }
 
-class ExplorationState
-class CombatState
-class InventoryState
-class MainMenuState
+    class IItemEffect {
+        <<interface>>
+        +apply(target: Entity, timeManager: TimeManager)
+    }
 
-Game "1" --> "1" State : currentState
-Game "1" o-- "*" State : stateStack
-ExplorationState ..|> State
-CombatState ..|> State
-InventoryState ..|> State
-MainMenuState ..|> State
+    class StatsEffect { +string statToBoost }
+    class ConsumableEffect { +int healAmount }
 
-Game ..> CombatManager
-Game ..> LevelManager
-Game ..> EntityFactory
-Game ..> Map
-Game ..> Player
-Game ..> Inventory
+    %% --- MANAGERS & FACTORY ---
+    class EntityFactory {
+        +createMonster(level): Monster
+        +createItem(): Item
+    }
 
+    class LevelManager {
+        +deleteObject()
+    }
 
-class Map{
-  grille de la map 
-  contient des Tile
-}
-class Tile{
-  obstacle
-}
+    class CombatManager {
+        +resolveAttack(attacker, defender)
+    }
+
+    class BonusManager {
+        +addStat(player: Player)
+    }
+
+    class TimeManager {
+        +int currentTick
+        +update()
+        +isDay() bool
+        +getCycleName() string
+    }
+
+    class IMonsterMoveStrategy {
+        <<interface>>
+        +move(monster, player, map)
+    }
+
+    %% --- RELATIONS ---
+    Game "1" -- "1" State : currentState
+    ExplorationState ..|> State
+    CombatState ..|> State
+    InventoryState ..|> State
+    MainMenuState ..|> State
+
+    Entity <|-- Monster
+    Entity <|-- Player
+    Player "1" -- "1" ActionPlayer : uses
     
-class Position{
-  positionX
-  positionY
-}
+    Item "1" --> "1" IItemEffect : strategy
+    IItemEffect <|.. StatsEffect
+    IItemEffect <|.. ConsumableEffect
 
-class Entity{
-  Hp
-  Armor
-  Lvl
-  Speed
-  Damage
-}
-class Actor{
-  stat
-}
-class Monster{
+    Monster "1" --> "1" IMonsterMoveStrategy : strategy
 
-}
-class Player{
-
-}
-class ActionPlayer{
-  gère les action du joueur
-}
-
-class Item{}
-class Stats{
-  equipment qui donne des stats
-}
-class Consumable{
-  potion qui rend de la vie
-}
-
-class LevelManager {
-  gère que le lvl tourne bien
-  exemple méthode
-  + deleteObject()
-}
-class CombatManager {
-  gère les combats
-}
-
-class BonusManager {
-  gère et attribue les stats drop par joueur
-
-  + addStat()
-}
-
-class EntityFactory{
-  gère la création de mob et d'item
-  + createMonster(level)
-  + createItem()
-}
-
-class IMonsterMoveStrategy{
-  gère l'ia 
-  methods pour se déplacer
-  + randomMove()
-  + chasePlayer()
-}
+    %% Composition au lieu de Héritage pour Position
+    Entity "1" *-- "1" Position
+    Tile "1" *-- "1" Position
+    Map "1" *-- "*" Tile
+    
+    PositionManager ..> Position
+    EntityFactory ..> Monster
+    EntityFactory ..> Item
+    LevelManager ..> Map
+    CombatManager ..> Entity
+    BonusManager ..> Player
+    Game "1" -- "1" TimeManager

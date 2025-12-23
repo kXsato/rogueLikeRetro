@@ -8,17 +8,14 @@ classDiagram
       - map : Map
       - combatManager : CombatManager
       - levelManager : LevelManager
-
-
+      - inventory : Inventory
       + startGame(config?)
       + update(dt)
       + render(ctx)
       + handleInput(event)
-      + changeState(nextState : State, immediate=false, payload=null)
-      + pushState(state : State)
+      + changeState(nextState, immediate, payload)
+      + pushState(state)
       + popState()
-      + quitGame()
-      + getCurrentState() : State
     }
 
     class State {
@@ -30,29 +27,33 @@ classDiagram
       + handleInput(game, event)
     }
 
-    class ExplorationState
-    class MainMenuState
-
-    class CombatState{
+    class ExplorationState{
+        -player : Player
+        -map : Map
+        -timeManager : TimeManager
+        +update(game, dt)
+        +handleInput(game, event)
+        -tryMove(game, dx, dy)
+        -checkInteractions(game, newPos)
+    }
+    class CombatState {
         - player : Player
         - enemy : Monster
         - combatManager : CombatManager
-        - phase : string
         - rewards : Item[]
-        + enter(game, payload?)
-        + startCombat(player: Player, enemy: Monster)
-        + checkEndConditions() : bool
-        + applyRewards(player: Player)
+        + startCombat(player, enemy)
+        + applyRewards(player)
     }
 
-    %% --- WORLD & POSITION ---
+    %% --- DATA OBJECTS (Pas de relations sortantes) ---
     class Position {
         +int x
         +int y
         +equals(other) bool
         +distanceTo(other) float
     }
-    
+
+    %% --- WORLD & MAP ---
     class Map {
         -width : int
         -height : int
@@ -64,11 +65,12 @@ classDiagram
     }
 
     class Tile {
+        +Position pos
         +bool isObstacle
         +char symbol
     }
 
-    %% --- ENTITÉS & STRATÉGIES ---
+    %% --- ENTITIES & ACTORS ---
     class Entity {
         +Position pos
         +string name
@@ -89,6 +91,7 @@ classDiagram
         -IMonsterMoveStrategy moveStrategy
     }
 
+    %% --- STRATEGIES ---
     class IMonsterMoveStrategy {
         <<interface>>
         +walkTowardPlayer(monster, player, map)
@@ -97,23 +100,20 @@ classDiagram
     
     class IPlayerStrategy{
         <<interface>>
-        +stayInPlace(player, map)
         +Move(player, direction, map)
-    }
-
-    %% --- ITEMS & EFFETS ---
-    class Item {
-        +string name
-        +char symbol
-        +int amount
-        +string statsType
-        +IItemEffect effect
-        +use(target: Entity)
     }
 
     class IItemEffect {
         <<interface>>
-        +apply(target: Entity, timeManager: TimeManager)
+        +apply(target, timeManager)
+    }
+
+    %% --- ITEMS ---
+    class Item {
+        +string name
+        +int amount
+        +IItemEffect effect
+        +use(target)
     }
 
     %% --- MANAGERS & FACTORIES ---
@@ -128,51 +128,52 @@ classDiagram
     class LevelManager {
         <<Singleton>>
         +generateMap(level): Map
-        +adaptDifficulty()
-        +deleteObject()
+        +placeEntities(map, level)
     }
 
     class CombatManager {
-        +resolveAttack(attacker: Entity, defender: Entity) : void
-        +calculateDamage(attacker, defender) : int
+        +resolveAttack(attacker, defender)
+        +calculateDamage(attacker, defender) int
     }
 
     class TimeManager {
         +int currentTick
         +update()
         +isDay() bool
-        +getCycleName() string
     }
 
     %% --- RELATIONS ---
+    
+    %% Game & States
     Game "1" -- "1" State : currentState
     ExplorationState ..|> State
     CombatState ..|> State
-    MainMenuState ..|> State
-
-    %% Liens CombatManager (Correction)
-    Game "1" -- "1" CombatManager : possède
+    
+    %% Combat Logic
     CombatState "1" --> "1" CombatManager : utilise
     CombatManager ..> Entity : modifie HP
+    Game "1" -- "1" CombatManager : possède
 
-    %% Liens Items & Factories
-    Item "1" --> "1" IItemEffect : strategy
-    ItemFactory ..> Item : crée
-    LevelManager ..> ItemFactory : utilise pour peupler
+    %% Generation Logic
+    LevelManager ..> MonsterFactory : utilise
+    LevelManager ..> ItemFactory : utilise
+    LevelManager ..> Map : génère
     CombatState ..> ItemFactory : utilise pour loot
-    Map "1" o-- "*" Item : stocke au sol
 
-    %% Hiérarchie Entity
+    %% Ownership & Composition
+    Entity "1" --> "1" Position : possède
+    Tile "1" --> "1" Position : possède
+    Map "1" *-- "*" Tile : contient
+    Map "1" o-- "*" Item : items au sol
+    Inventory "1" o-- "*" Item : contient
+    
+    %% Entity Specialization
     Entity <|-- Monster
     Entity <|-- Player
-    Entity "1" *-- "1" Position
-    Player "1" --> "1" IPlayerStrategy
-    Monster "1" --> "1" IMonsterMoveStrategy
+    Monster "1" --> "1" IMonsterMoveStrategy : strategy
+    Player "1" --> "1" IPlayerStrategy : strategy
+    Item "1" --> "1" IItemEffect : strategy
 
-    %% Monde
-    Tile "1" *-- "1" Position
-    Map "1" *-- "*" Tile
-    LevelManager ..> Map
-    LevelManager ..> MonsterFactory
-    Game ..> LevelManager
+    %% Global Managers
     Game "1" -- "1" TimeManager
+    Game ..> LevelManager

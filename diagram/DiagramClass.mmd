@@ -59,15 +59,7 @@ classDiagram
         +equals(other: Position) bool
         +distanceTo(other: Position) float
     }
-
-    class PositionManager {
-        -entityPositions : Map~Entity, Position~
-        -occupancyGrid : Entity[][]
-        +moveEntity(entity: Entity, newPos: Position) bool
-        +isOccupied(pos: Position) bool
-        +getEntityAt(pos: Position) Entity
-    }
-
+    
     class Map {
         -width : int
         -height : int
@@ -186,8 +178,7 @@ classDiagram
     Entity "1" *-- "1" Position
     Tile "1" *-- "1" Position
     Map "1" *-- "*" Tile
-    
-    PositionManager ..> Position
+
     MonsterFactory ..> Monster
     ItemFactory ..> Item
     LevelManager ..> Map

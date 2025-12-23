@@ -1,0 +1,37 @@
+# RogueLikeRetro — Projet de cours
+
+Description
+
+-   Projet de cours : un rogue-like rétro développé dans le cadre du module CDA.
+-   Objectif : implémenter les mécaniques de base d'un rogue-like (génération procédurale, système de combat, inventaire, sauvegarde).
+
+Arborescence importante
+
+-   Diagrammes de conception : ./diagram/
+-   Documents et sujet : ./docs/ (voir liens ci‑dessous)
+
+Liens utiles
+
+-   Documents du groupe / livrables : ./docs/
+-   Diagrammes de conception : ./diagram/
+
+Installation / Compilation (générique)
+
+Exécution
+
+Contribuer
+
+-   Suivre les diagrammes dans ./diagram/ pour les conventions architecturales.
+-   Documenter chaque fonctionnalité ajoutée dans ./docs/.
+
+Auteurs
+
+-   Équipe CDA — Hentsch Cécile
+
+Licence
+
+-   (à adapter si nécessaire)
+
+Notes
+
+-   Mettre à jour les chemins relatifs vers ./docs/ et ./diagram/ si l'organisation des fichiers change.

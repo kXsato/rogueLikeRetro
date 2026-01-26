@@ -1,0 +1,10 @@
+services:
+    game:
+        build: .
+        container_name: rogue_php
+        volumes:
+            - .:/app
+        tty: true
+        stdin_open: true
+        # On lance une boucle infinie pour garder le conteneur allumé en arrière-plan
+        entrypoint: ["tail", "-f", "/dev/null"]

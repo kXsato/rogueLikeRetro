@@ -30,20 +30,18 @@ class ExplorationState implements State {
     }
 
     public function render(GameWorld $world): void {
-        // Effacement de l'écran pour un rendu fluide
-        echo "\033[H\033[2J";
+        // 1. Initialisation du buffer avec le code de nettoyage d'écran
+        $output = "\033[H\033[2J"; 
         
-        echo "=== " . strtoupper($world->player->name) . " EXPLORE LE MONDE ===\n";
-        // echo "Tick: {$world->timeManager->currentTick}\n\n";
+        // 2. Construction de l'image du jeu en mémoire
+        $output .= "=== EXPLORATION - Tick: {$world->timeManager->currentTick} ===\n\n";
+        $output .= $world->map->getFullFrame($world->player);
+        
+        $output .= "\n--------------------------------";
+        $output .= "\nHP: {$world->player->hp} | POS: {$world->player->pos->x},{$world->player->pos->y}";
+        $output .= "\n[ZQSD] Bouger | [Q] Quitter\n";
 
-        // Rendu de la map ligne par ligne
-        for ($y = 0; $y < $world->map->getHeight(); $y++) {
-            echo $world->map->renderRow($y, $world->player) . "\n";
-        }
-
-        // Interface utilisateur (HUD)
-        $p = $world->player;
-        echo "\n[HP: {$p->hp}] [LVL: {$p->lvl}] [POS: {$p->pos->x},{$p->pos->y}]";
-        echo "\nCommandes: ZQSD pour bouger | Q pour quitter\n";
+        // 3. Affichage atomique (un seul appel système)
+        echo $output;
     }
 }

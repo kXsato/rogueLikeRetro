@@ -69,4 +69,12 @@ class Map {
         }
         return $output;
     }
+    public function getFullFrame(Player $player): string {
+    $buffer = "";
+    for ($y = 0; $y < $this->height; $y++) {
+        // On réutilise ta logique renderRow mais on concatène
+        $buffer .= $this->renderRow($y, $player) . "\n";
+    }
+    return $buffer;
+}
 }

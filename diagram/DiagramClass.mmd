@@ -56,6 +56,13 @@ classDiagram
         +distanceTo(other) float
     }
 
+    class CombatResult {
+        +int finalDamage
+        +bool isCritical
+        +bool isMiss
+        +string message
+    }
+
     %% --- WORLD & MAP ---
     class Map {
         -width : int
@@ -136,8 +143,15 @@ classDiagram
     }
 
     class CombatManager {
+        -resolver : CombatResolver
         +resolveAttack(attacker, defender)
         +calculateDamage(attacker, defender) int
+    }
+
+    class CombatResolver {
+        +resolve(attacker, defender) CombatResult
+        -calculateHitChance(attacker, defender) float
+        -applyMitigation(damage, defender) int
     }
 
     class TimeManager {
@@ -146,42 +160,38 @@ classDiagram
         +isDay() bool
     }
 
-    %% --- RELATIONS MISES À JOUR ---
+    %% --- RELATIONS ---
     
-    %% Game & World
-    Game "1" *-- "1" GameWorld : possède
-    GameWorld "1" -- "*" State : gère la pile
+    Game "1" *-- "1" GameWorld
+    GameWorld "1" -- "*" State
     
-    %% Ownership by GameWorld
-    GameWorld "1" *-- "1" Player : contient
-    GameWorld "1" *-- "1" Map : contient
-    GameWorld "1" *-- "1" CombatManager : contient
-    GameWorld "1" *-- "1" TimeManager : contient
+    GameWorld "1" *-- "1" Player
+    GameWorld "1" *-- "1" Map
+    GameWorld "1" *-- "1" CombatManager
+    GameWorld "1" *-- "1" TimeManager
 
     ExplorationState ..|> State
     CombatState ..|> State
     
-    %% Combat Logic
+    %% Combat Logic Update
+    CombatManager "1" --> "1" CombatResolver : utilise
+    CombatResolver ..> CombatResult : génère
     CombatState "1" --> "1" CombatManager : utilise
     CombatManager ..> Entity : modifie HP
 
-    %% Generation Logic
-    LevelManager ..> MonsterFactory : utilise
-    LevelManager ..> ItemFactory : utilise
-    LevelManager ..> Map : génère
-    GameWorld ..> LevelManager : utilise
-    CombatState ..> ItemFactory : utilise pour loot
+    LevelManager ..> MonsterFactory
+    LevelManager ..> ItemFactory
+    LevelManager ..> Map
+    GameWorld ..> LevelManager
+    CombatState ..> ItemFactory
 
-    %% Ownership & Composition
-    Entity "1" --> "1" Position : possède
-    Tile "1" --> "1" Position : possède
-    Map "1" *-- "*" Tile : contient
-    Map "1" o-- "*" Item : items au sol
+    Entity "1" --> "1" Position
+    Tile "1" --> "1" Position
+    Map "1" *-- "*" Tile
+    Map "1" o-- "*" Item
     
-    %% Entity Specialization
     Entity <|-- Monster
     Entity <|-- Player
-    Monster "1" --> "1" IMonsterMoveStrategy : strategy
-    Player "1" --> "1" IPlayerStrategy : strategy
-    Item "1" --> "1" IItemEffect 
-  
+    Monster "1" --> "1" IMonsterMoveStrategy
+    Player "1" --> "1" IPlayerStrategy
+    Item "1" --> "1" IItemEffect

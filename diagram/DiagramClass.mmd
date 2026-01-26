@@ -1,50 +1,54 @@
 classDiagram
-    %% --- CORE ENGINE ---
+    %% --- CORE ENGINE (Hardware/OS Layer) ---
     class Game {
+      - running : bool
+      - world : GameWorld
+      + run()
+      + stop()
+    }
+
+    %% --- SIMULATION LAYER (The Brain) ---
+    class GameWorld {
       - currentState : State
       - stateStack : List~State~
-      - running : bool
       - player : Player
       - map : Map
       - combatManager : CombatManager
-      - levelManager : LevelManager
-      + startGame(config?)
-      + update(dt)
-      + render(ctx)
-      + handleInput(event)
-      + changeState(nextState, immediate, payload)
-      + pushState(state)
-      + popState()
+      - timeManager : TimeManager
+      + update(game, dt)
+      + render()
+      + handleInput(game, event)
+      + changeState(nextState, game, payload)
+      + pushState(state, game)
+      + popState(game)
     }
 
     class State {
       <<interface>>
-      + enter(game, payload?)
-      + exit(game)
-      + update(game, dt)
-      + render(game, ctx)
-      + handleInput(game, event)
+      + enter(game, world, payload?)
+      + exit(game, world)
+      + update(game, world, dt)
+      + render(world)
+      + handleInput(game, world, event)
     }
 
     class ExplorationState{
-        -player : Player
-        -map : Map
-        -timeManager : TimeManager
-        +update(game, dt)
-        +handleInput(game, event)
-        -tryMove(game, dx, dy)
-        -checkInteractions(game, newPos)
+        +update(game, world, dt)
+        +handleInput(game, world, event)
+        -tryMove(world, dx, dy)
+        -checkInteractions(world, newPos)
     }
+
     class CombatState {
-        - player : Player
         - enemy : Monster
-        - combatManager : CombatManager
         - rewards : Item[]
+        + update(game, world, dt)
+        + handleInput(game, world, event)
         + startCombat(player, enemy)
         + applyRewards(player)
     }
 
-    %% --- DATA OBJECTS (Pas de relations sortantes) ---
+    %% --- DATA OBJECTS ---
     class Position {
         +int x
         +int y
@@ -61,6 +65,7 @@ classDiagram
         +isWalkable(pos: Position) bool
         +addItem(item: Item, pos: Position)
         +getItemAt(pos: Position) Item
+        +renderRow(y, player) string
     }
 
     class Tile {
@@ -141,22 +146,30 @@ classDiagram
         +isDay() bool
     }
 
-    %% --- RELATIONS ---
+    %% --- RELATIONS MISES À JOUR ---
     
-    %% Game & States
-    Game "1" -- "1" State : currentState
+    %% Game & World
+    Game "1" *-- "1" GameWorld : possède
+    GameWorld "1" -- "*" State : gère la pile
+    
+    %% Ownership by GameWorld
+    GameWorld "1" *-- "1" Player : contient
+    GameWorld "1" *-- "1" Map : contient
+    GameWorld "1" *-- "1" CombatManager : contient
+    GameWorld "1" *-- "1" TimeManager : contient
+
     ExplorationState ..|> State
     CombatState ..|> State
     
     %% Combat Logic
     CombatState "1" --> "1" CombatManager : utilise
     CombatManager ..> Entity : modifie HP
-    Game "1" -- "1" CombatManager : possède
 
     %% Generation Logic
     LevelManager ..> MonsterFactory : utilise
     LevelManager ..> ItemFactory : utilise
     LevelManager ..> Map : génère
+    GameWorld ..> LevelManager : utilise
     CombatState ..> ItemFactory : utilise pour loot
 
     %% Ownership & Composition
@@ -164,15 +177,11 @@ classDiagram
     Tile "1" --> "1" Position : possède
     Map "1" *-- "*" Tile : contient
     Map "1" o-- "*" Item : items au sol
-
     
     %% Entity Specialization
     Entity <|-- Monster
     Entity <|-- Player
     Monster "1" --> "1" IMonsterMoveStrategy : strategy
     Player "1" --> "1" IPlayerStrategy : strategy
-    Item "1" --> "1" IItemEffect : strategy
-
-    %% Global Managers
-    Game "1" -- "1" TimeManager
-    Game ..> LevelManager
+    Item "1" --> "1" IItemEffect 
+  

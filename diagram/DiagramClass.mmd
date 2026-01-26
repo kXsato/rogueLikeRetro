@@ -1,5 +1,5 @@
 classDiagram
-    %% --- CORE ENGINE (Hardware/OS Layer) ---
+    %% --- CORE ENGINE ---
     class Game {
       - running : bool
       - world : GameWorld
@@ -7,7 +7,7 @@ classDiagram
       + stop()
     }
 
-    %% --- SIMULATION LAYER (The Brain) ---
+    %% --- SIMULATION LAYER ---
     class GameWorld {
       - currentState : State
       - stateStack : List~State~
@@ -100,6 +100,7 @@ classDiagram
 
     class Monster {
         -IMonsterMoveStrategy moveStrategy
+        -IAttackStrategy attackStrategy
     }
 
     %% --- STRATEGIES ---
@@ -112,6 +113,11 @@ classDiagram
     class IPlayerStrategy{
         <<interface>>
         +Move(player, direction, map)
+    }
+
+    class IAttackStrategy {
+        <<interface>>
+        +calculateAttack(attacker, defender) CombatResult
     }
 
     class IItemEffect {
@@ -145,12 +151,10 @@ classDiagram
     class CombatManager {
         -resolver : CombatResolver
         +resolveAttack(attacker, defender)
-        +calculateDamage(attacker, defender) int
     }
 
     class CombatResolver {
-        +resolve(attacker, defender) CombatResult
-        -calculateHitChance(attacker, defender) float
+        +resolve(attacker, defender, strategy) CombatResult
         -applyMitigation(damage, defender) int
     }
 
@@ -173,9 +177,10 @@ classDiagram
     ExplorationState ..|> State
     CombatState ..|> State
     
-    %% Combat Logic Update
+    %% Combat & Strategy Logic
     CombatManager "1" --> "1" CombatResolver : utilise
     CombatResolver ..> CombatResult : génère
+    CombatResolver ..> IAttackStrategy : execute
     CombatState "1" --> "1" CombatManager : utilise
     CombatManager ..> Entity : modifie HP
 
@@ -193,5 +198,6 @@ classDiagram
     Entity <|-- Monster
     Entity <|-- Player
     Monster "1" --> "1" IMonsterMoveStrategy
+    Monster "1" --> "1" IAttackStrategy
     Player "1" --> "1" IPlayerStrategy
     Item "1" --> "1" IItemEffect

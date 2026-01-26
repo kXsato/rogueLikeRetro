@@ -17,4 +17,5 @@ class Position {
     public function distanceTo(Position $target): float {
         return sqrt(pow($target->x - $this->x, 2) + pow($target->y - $this->y, 2));
     }
+    
 }

@@ -2,6 +2,7 @@
 namespace App\World;
 
 use App\Core\Position;
+use App\Entity\Player;
 
 class Map {
     /** @var Tile[][] */
@@ -49,16 +50,22 @@ class Map {
         return $x >= 0 && $x < $this->width && $y >= 0 && $y < $this->height;
     }
 
-    public function getWidth(): int { return $this->width; }
+   public function getWidth(): int { return $this->width; }
     public function getHeight(): int { return $this->height; }
-//TODO: le foutre autre part
-    public function render(): string {
+
+    /**
+     * Génère une chaîne de caractères représentant une ligne de la map.
+     * On peut lui passer le joueur pour qu'il soit "injecté" au bon endroit.
+     */
+    public function renderRow(int $y, ?Player $player = null): string {
         $output = "";
-        for ($y = 0; $y < $this->height; $y++) { // Boucle Y
-            for ($x = 0; $x < $this->width; $x++) { // Boucle X
-                $output .= $this->getTile($x, $y)->symbol . " ";
+        for ($x = 0; $x < $this->width; $x++) {
+            // Priorité au joueur s'il est sur cette case
+            if ($player && $player->pos->x === $x && $player->pos->y === $y) {
+                $output .= "\033[1;33m" . $player->symbol . "\033[0m"; // Joueur en Jaune
+            } else {
+                $output .= $this->tiles[$y][$x]->symbol;
             }
-            $output .= "\n";
         }
         return $output;
     }

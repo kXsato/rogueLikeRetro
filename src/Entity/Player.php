@@ -1,0 +1,59 @@
+<?php
+namespace App\Entity;
+
+use App\Core\Position;
+use App\Entity\Strategies\IPlayerStrategy;
+use App\Entity\Strategies\ClassicMoveStrategy;
+
+class Player extends Entity {
+    /**
+     * @var IPlayerStrategy La stratégie de déplacement (Pattern Strategy)
+     */
+    private IPlayerStrategy $moveStrategy;
+
+    public function __construct(Position $pos, string $name) {
+        // On initialise le parent avec les valeurs par défaut du joueur (@, 100 HP, etc.)
+        parent::__construct(
+            pos: $pos,
+            name: $name,
+            symbol: "👤",
+            hp: 100,
+            armor: 5,
+            lvl: 1,
+            speed: 1,
+            damage: 10,
+            exp: 0
+        );
+
+        // Stratégie par défaut au spawn
+        $this->moveStrategy = new ClassicMoveStrategy();
+    }
+
+    /**
+     * Permet de changer la façon dont le joueur se déplace (ex: Confusion, Bonus de vitesse)
+     */
+    public function setStrategy(IPlayerStrategy $strategy): void {
+        $this->moveStrategy = $strategy;
+    }
+
+    /**
+     * Exécute le déplacement en déléguant à la stratégie actuelle
+     */
+    public function executeMove(string $direction, \App\World\Map $map): void {
+        $this->moveStrategy->move($this, $direction, $map);
+        
+        // TODO: Une fois le TimeManager créé, chaque mouvement devrait
+        // déclencher un tick : $game->timeManager->update();
+    }
+
+    /**
+     * Logique d'expérience définie dans ton diagramme
+     */
+    public function updateExp(int $amount): void {
+        $this->exp += $amount;
+        
+        /* TODO: Ajouter la logique de Level Up 
+           if ($this->exp >= $this->lvl * 100) { ... } 
+        */
+    }
+}

@@ -26,7 +26,7 @@ class ExplorationState implements State {
     // }
         public function update(Game $game, GameWorld $world, int $dt): void {
         // On délègue la mise à jour de la simulation au monde
-        $world->update($game, $dt);
+        // $world->update($game, $dt);
     }
 
     public function render(GameWorld $world): void {

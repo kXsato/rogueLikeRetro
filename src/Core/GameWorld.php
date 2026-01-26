@@ -60,7 +60,7 @@ class GameWorld {
     // --- CYCLE DE VIE ---
 
     public function update(Game $game, int $dt): void {
-        if ($this->currentState) {
+        if ($this->currentState !== null) {
             $this->currentState->update($game, $this, $dt);
         }
     }

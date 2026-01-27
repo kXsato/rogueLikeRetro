@@ -7,7 +7,7 @@ use App\Items\Item;
 use App\Core\Position;
 use App\World\LevelManager;
 use App\Managers\TimeManager;
-use App\Managers\CombatManager;
+use App\Systems\CombatManager;
 
 class GameWorld {
 
@@ -16,8 +16,7 @@ class GameWorld {
     public Player $player;
     public array $monsters = [];
     public TimeManager $timeManager;
-    public array $items = [];
-    // public CombatManager $combatManager;
+    public CombatManager $combatManager;
 
     // Gestion de la Machine à États (FSM)
     private array $stateStack = [];
@@ -32,7 +31,7 @@ class GameWorld {
         $this->items = $levelManager->placeItems($this->map, 5);
         
         $this->timeManager = new TimeManager();
-        // $this->combatManager = new CombatManager();
+        $this->combatManager = new CombatManager();
     }
 
     // --- GESTION DES ÉTATS ---

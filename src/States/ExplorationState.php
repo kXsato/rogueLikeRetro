@@ -12,13 +12,27 @@ class ExplorationState implements State {
 
     public function handleInput(Game $game, GameWorld $world, string $event): void {
         $input = strtolower($event);
-        if (in_array($input, ['z', 'q', 's', 'd'])) {
-            // Le joueur bouge en utilisant la map du monde
-            $world->player->executeMove($input, $world->map);
-        } // Interaction avec le MOTEUR (changement d'état)
-        // if ($input === 'm') {
-        //     // $game->pushState(new MenuState()); // TODO: État menu
-        // }
+        $moved = false;
+        $newPos = clone $world->player->pos;
+
+        // Déterminer la nouvelle position selon l'input
+        switch (strtolower($input)) {
+            case 'z': $newPos->y--; $moved = true; break;
+            case 's': $newPos->y++; $moved = true; break;
+            case 'q': $newPos->x--; $moved = true; break;
+            case 'd': $newPos->x++; $moved = true; break;
+        }
+
+        // Si le joueur a tenté de bouger
+        if ($moved) {
+            if ($world->map->isWalkable($newPos)) {
+                $world->player->pos = $newPos;
+                
+                // --- C'EST ICI QU'ON DÉCLENCHE LE TEMPS ---
+                // Le joueur a agi, donc les monstres agissent
+                $world->timeManager->nextTurn($world);
+            }
+        }
     }
 
     // public function update(Game $game, GameWorld $world, int $dt): void {
@@ -34,9 +48,8 @@ class ExplorationState implements State {
         $output = "\033[H\033[2J"; 
         
         // 2. Construction de l'image du jeu en mémoire
-        // {$world->timeManager->currentTick} 
-        $output .= "=== EXPLORATION - Tick: ===\n\n";
-        $output .= $world->map->getFullFrame($world->player, $world->monsters );
+        $output .= "=== EXPLORATION - Tick: {$world->timeManager->currentTick()} ===\n\n";
+        $output .= $world->map->getFullFrame($world->player, $world->monsters);
         
         $output .= "\n--------------------------------";
         $output .= "\nHP: {$world->player->hp} | POS: {$world->player->pos->x},{$world->player->pos->y}";

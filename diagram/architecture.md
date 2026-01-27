@@ -3,7 +3,8 @@
 │ └── game.php # Point d'entrée (le fichier qu'on lance)
 ├── src/
 │ ├── Core/ # Le "Moteur" du jeu
-│ │ ├── Game.php # Classe principale (State Manager)
+│ │ ├── Game.php
+│ │ ├── GameWorld.php
 │ │ ├── State.php # Interface des états
 │ │ ├── Position.php # Value Object (Data)
 │ │ └── TimeManager.php # Gestion des ticks/temps
@@ -19,10 +20,16 @@
 │ │ ├── Player.php
 │ │ ├── Monster.php
 │ │ ├── MonsterFactory.php # Factory Pattern
-│ │ └── Strategies/ # Stratégies de mouvement (AI)
+│ ├── Managers/
+│ │ ├── TimeManager.php # Gestion des ticks/temps
+│ │ └── LevelManager.php # Singleton / Générateur
+│ ├── Factories/
+│ │ ├── MonsterFactory.php # Factory Pattern
+│ │ └── ItemFactory.php
+│ ├── Strategies/
+│ │ ├──
 │ ├── Items/ # Système d'objets
 │ │ ├── Item.php
-│ │ ├── ItemFactory.php
 │ │ └── Effects/ # Stratégies d'effets d'objets
 │ ├── Systems/ # Logique métier transverse
 │ │ └── CombatManager.php

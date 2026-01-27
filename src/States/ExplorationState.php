@@ -4,6 +4,9 @@ namespace App\States;
 use App\Core\State;
 use App\Core\Game;
 use App\Core\GameWorld;
+use App\Core\Position;
+use App\Entities\Monster;
+use App\States\CombatState;
 
 class ExplorationState implements State {
     
@@ -25,10 +28,23 @@ class ExplorationState implements State {
 
         // Si le joueur a tenté de bouger
         if ($moved) {
-            if ($world->map->isWalkable($newPos)) {
+            // 1. Vérifier s'il y a un monstre sur la case ciblée
+            $targetMonsterIndex = null;
+            foreach ($world->monsters as $index => $monster) {
+                if ($monster->pos->x === $newPos->x && $monster->pos->y === $newPos->y && $monster->isAlive()) {
+                    $targetMonsterIndex = $index;
+                    break;
+                }
+            }
+
+            if ($targetMonsterIndex !== null) {
+                // On bascule vers le CombatState avec ce monstre
+                $monster = $world->monsters[$targetMonsterIndex];
+                $world->changeState(new CombatState($monster), $game);
+            } elseif ($world->map->isWalkable($newPos)) {
+                // 2. Déplacement normal si la case est libre et marchable
                 $world->player->pos = $newPos;
-                
-                // --- C'EST ICI QU'ON DÉCLENCHE LE TEMPS ---
+
                 // Le joueur a agi, donc les monstres agissent
                 $world->timeManager->nextTurn($world);
             }
@@ -48,7 +64,8 @@ class ExplorationState implements State {
         $output = "\033[H\033[2J"; 
         
         // 2. Construction de l'image du jeu en mémoire
-        $output .= "=== EXPLORATION - Tick: {$world->timeManager->currentTick()} ===\n\n";
+        $day = $world->timeManager->currentDay();
+        $output .= "=== EXPLORATION - Jour {$day} - Tick: {$world->timeManager->currentTick()} ===\n\n";
         $output .= $world->map->getFullFrame($world->player, $world->monsters);
         
         $output .= "\n--------------------------------";

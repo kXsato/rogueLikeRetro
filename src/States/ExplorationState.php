@@ -90,7 +90,7 @@ class ExplorationState implements State {
         
         $output .= "\n--------------------------------";
         $output .= "\nHP: {$world->player->hp} | POS: {$world->player->pos->x},{$world->player->pos->y}";
-        $output .= "\n[ZQSD] Bouger | [Q] Quitter\n";
+        $output .= "\n[ZQSD] Bouger | [shift]+[Q] Quitter\n";
 
         // 3. Affichage atomique (un seul appel système)
         echo $output;

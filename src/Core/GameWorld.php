@@ -15,6 +15,7 @@ class GameWorld {
     public Player $player;
     public array $monsters = [];
     public TimeManager $timeManager;
+    public array $items = [];
     // public CombatManager $combatManager;
 
     // Gestion de la Machine à États (FSM)
@@ -27,6 +28,7 @@ class GameWorld {
         $this->map = $levelManager->generateLevel(40, 15);
         $this->player = new Player(new Position(20, 7), "Héros");
         $this->monsters = $levelManager->placeEntities($this->map, 1);
+        $this->items = $levelManager->placeItems($this->map, 5);
         
         $this->timeManager = new TimeManager();
         // $this->combatManager = new CombatManager();

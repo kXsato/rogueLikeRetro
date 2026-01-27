@@ -54,45 +54,61 @@ class Map {
      * @param Monster[] $monsters <--- Ajout du tableau de monstres
      * @return string
      */
-    public function renderRow(int $y, ?Player $player = null, array $monsters = []): string {
-        $output = "";
-        for ($x = 0; $x < $this->width; $x++) {
-            
-            // 1. Priorité au joueur (Jaune)
-            if ($player && $player->pos->x === $x && $player->pos->y === $y) {
-                $output .= "\033[1;33m" . $player->symbol . "\033[0m";
-                continue;
-            }
+   // Dans Map.php
+public function renderRow(int $y, ?Player $player = null, array $monsters = [], array $items = []): string {
+    $output = "";
+    for ($x = 0; $x < $this->width; $x++) {
+        
+        // 1. Priorité Joueur
+        if ($player && $player->pos->x === $x && $player->pos->y === $y) {
+            $output .= "\033[1;33m" . $player->symbol . "\033[0m";
+            continue;
+        }
 
-            // 2. Priorité aux monstres (Rouge)
-            $monsterAtPos = null;
-            foreach ($monsters as $monster) {
-                if ($monster->pos->x === $x && $monster->pos->y === $y) {
-                    $monsterAtPos = $monster;
-                    break;
-                }
-            }
-
-            if ($monsterAtPos) {
-                $output .= "\033[1;31m" . $monsterAtPos->symbol . "\033[0m"; // Monstres en rouge
-            } else {
-                // 3. Sinon, afficher la tuile
-                $output .= $this->tiles[$y][$x]->symbol;
+        // 2. Priorité Monstres
+        $monsterChar = null;
+        foreach ($monsters as $monster) {
+            if ($monster->pos->x === $x && $monster->pos->y === $y) {
+                $monsterChar = "\033[1;31m" . $monster->symbol . "\033[0m";
+                break;
             }
         }
-        return $output;
+        if ($monsterChar) {
+            $output .= $monsterChar;
+            continue;
+        }
+
+        // 3. NOUVEAU : Priorité Items
+        $itemChar = null;
+        foreach ($items as $item) {
+            if ($item->pos->x === $x && $item->pos->y === $y) {
+                // On utilise la méthode de ta classe Item
+                $itemChar = $item->getColoredSymbol();
+                break;
+            }
+        }
+        if ($itemChar) {
+            $output .= $itemChar;
+            continue;
+        }
+
+        // 4. Par défaut : le sol ou mur
+        $output .= $this->tiles[$y][$x]->symbol;
     }
+    return $output;
+}
 
     /**
      * @param Player $player
      * @param Monster[] $monsters <--- Ajout du tableau de monstres ici aussi
+     * @param Item[] $items <--- Ajout du tableau d'items
      * @return string
      */
-    public function getFullFrame(Player $player, array $monsters = []): string {
+    public function getFullFrame(Player $player, array $monsters = [], array $items = []): string {
         $buffer = "";
         for ($y = 0; $y < $this->height; $y++) {
             // On passe les monstres à renderRow
-            $buffer .= $this->renderRow($y, $player, $monsters) . "\n";
+            $buffer .= $this->renderRow($y, $player, $monsters, $items) . "\n";
         }
         return $buffer;
     }

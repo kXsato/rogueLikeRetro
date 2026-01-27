@@ -1,17 +1,18 @@
 <?php
-namespace App\Items\Effects;
 
-use App\Items\ItemEffectInterface;
+namespace App\Items;
+
 use App\Entities\Entity;
-use App\Core\TimeManager;
 
 class HealEffect implements ItemEffectInterface {
-    public function __construct(
-        private int $healAmount
-    ) {}
+    public function __construct(private int $amount = 20) {}
 
-    public function apply(Entity $target, TimeManager $timeManager): void {
-        $target->hp += $this->healAmount;
-        // On pourrait ajouter une vérification pour ne pas dépasser les HP max ici
+    public function apply(Entity $target): void {
+        // Utilise la méthode heal de l'entité qui gère déjà le plafond maxHp
+        $target->heal($this->amount);
+    }
+
+    public function getDescription(): string {
+        return "Vous récupérez {$this->amount} PV.";
     }
 }

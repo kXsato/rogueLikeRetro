@@ -3,6 +3,7 @@ namespace App\World;
 
 use App\Core\Position;
 use App\Factories\MonsterFactory;
+use App\Factories\ItemFactory;
 
 class LevelManager {
     // Symboles Extended ASCII
@@ -12,11 +13,13 @@ class LevelManager {
 
     private static ?LevelManager $instance = null;
     private MonsterFactory $monsterFactory;
+    private ItemFactory $itemFactory;
 
     // Constructeur privé pour le Singleton
     private function __construct() {
         // Initialisation de la factory interne
         $this->monsterFactory = new MonsterFactory();
+        $this->itemFactory = new ItemFactory();
     }
 
     public static function getInstance(): self {
@@ -101,6 +104,18 @@ class LevelManager {
 
         return $monsters;
     }
+    public function placeItems(Map $map, int $itemCount): array {
+        $items = [];
+
+        for ($i = 0; $i < $itemCount; $i++) {
+            $position = $this->getRandomFreePosition($map);
+            $items[] = $this->itemFactory->createRandomItem($position);
+        }
+        
+        return $items;
+        }
+
+        
 
     /**
      * Trouve une position vide (SYM_FLOOR) aléatoire sur la map.

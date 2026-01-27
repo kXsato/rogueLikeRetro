@@ -19,6 +19,10 @@ class TimeManager {
         return 1 + intdiv($this->turnCount, 24);
     }
 
+    public function currentHour(): int {
+    return $this->turnCount % 24;
+}
+
     /**
      * Cette méthode est appelée après chaque action valide du joueur.
      */

@@ -2,7 +2,7 @@
 
 namespace App\Strategies;
 
-use App\Entity\Entity;
+use App\Entities\Entity;
 use App\Managers\CombatResult;
 
 interface IAttackStrategy {

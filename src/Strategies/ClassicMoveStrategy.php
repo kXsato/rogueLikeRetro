@@ -1,7 +1,7 @@
 <?php
 namespace App\Strategies;
 
-use App\Entity\Player;
+use App\Entities\Player;
 use App\World\Map;
 use App\Core\Position;
 

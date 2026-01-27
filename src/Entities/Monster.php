@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Entity;
+namespace App\Entities;
 
 use App\Core\Position;
 use App\Strategies\IMonsterMoveStrategy;
@@ -30,7 +30,7 @@ class Monster extends Entity {
 
         $this->damage = $damage;
         $this->moveStrategy = $moveStrategy;
-        // $this->attackStrategy = $attackStrategy;
+        $this->attackStrategy = $attackStrategy;
     }
 
     /**

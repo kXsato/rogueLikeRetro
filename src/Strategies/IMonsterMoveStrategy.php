@@ -2,8 +2,8 @@
 
 namespace App\Strategies;
 
-use App\Entity\Monster;
-use App\Entity\Player;
+use App\Entities\Monster;
+use App\Entities\Player;
 use App\World\Map;
 
 interface IMonsterMoveStrategy {

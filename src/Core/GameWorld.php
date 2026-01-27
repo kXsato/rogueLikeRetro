@@ -2,13 +2,14 @@
 namespace App\Core;
 
 use App\World\Map;
-use App\Entity\Player;
+use App\Entities\Player;
 use App\Core\Position;
 use App\World\LevelManager;
 use App\Managers\TimeManager;
 use App\Managers\CombatManager;
 
 class GameWorld {
+
     // Composants de la simulation
     public Map $map;
     public Player $player;

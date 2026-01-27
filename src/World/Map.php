@@ -2,8 +2,8 @@
 namespace App\World;
 
 use App\Core\Position;
-use App\Entity\Player;
-use App\Entity\Monster; // N'oublie pas l'import
+use App\Entities\Player;
+use App\Entities\Monster; // N'oublie pas l'import
 
 class Map {
     /** @var Tile[][] */

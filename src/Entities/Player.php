@@ -1,5 +1,5 @@
 <?php
-namespace App\Entity;
+namespace App\Entities;
 
 use App\Core\Position;
 use App\Strategies\IPlayerStrategy;

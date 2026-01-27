@@ -2,7 +2,7 @@
 
 namespace App\Factories;
 
-use App\Entity\Monster;
+use App\Entities\Monster;
 use App\Core\Position;
 use App\Strategies\DijkstraMoveStrategy;
 use App\Strategies\RandomMoveStrategy;

@@ -30,7 +30,7 @@ class Monster extends Entity {
 
         $this->damage = $damage;
         $this->moveStrategy = $moveStrategy;
-        $this->attackStrategy = $attackStrategy;
+        // $this->attackStrategy = $attackStrategy;
     }
 
     /**
@@ -53,4 +53,8 @@ class Monster extends Entity {
     public function setAttackStrategy(IAttackStrategy $strategy): void {
         $this->attackStrategy = $strategy;
     }
+    
+    public function getMoveStrategy(): IMonsterMoveStrategy {
+    return $this->moveStrategy;
+}
 }

@@ -5,7 +5,7 @@ use App\Entities\Player;
 use App\World\Map;
 use App\Core\Position;
 
-class ClassicMoveStrategy implements IPlayerStrategy {
+class ClassicMoveStrategy implements IPlayerMoveStrategy {
     public function move(Player $player, string $direction, Map $map): void {
         $dx = 0; $dy = 0;
 

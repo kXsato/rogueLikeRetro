@@ -2,14 +2,14 @@
 namespace App\Entities;
 
 use App\Core\Position;
-use App\Strategies\IPlayerStrategy;
+use App\Strategies\IPlayerMoveStrategy;
 use App\Strategies\ClassicMoveStrategy;
 
 class Player extends Entity {
     /**
      * @var IPlayerStrategy La stratégie de déplacement (Pattern Strategy)
      */
-    private IPlayerStrategy $moveStrategy;
+    private IPlayerMoveStrategy $moveStrategy;
 
     public function __construct(Position $pos, string $name) {
         // On initialise le parent avec les valeurs par défaut du joueur (@, 100 HP, etc.)
@@ -32,7 +32,7 @@ class Player extends Entity {
     /**
      * Permet de changer la façon dont le joueur se déplace (ex: Confusion, Bonus de vitesse)
      */
-    public function setStrategy(IPlayerStrategy $strategy): void {
+    public function setStrategy(IPlayerMoveStrategy $strategy): void {
         $this->moveStrategy = $strategy;
     }
 

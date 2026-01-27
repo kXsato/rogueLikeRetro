@@ -17,8 +17,13 @@ abstract class Entity {
         public int $speed = 1,
         public int $damage = 5,
         public int $exp = 0
+        
     ) {}
 
     // Les méthodes de combat (resolveAttack, etc.) seront liées 
-    // au CombatManager plus tard.
+    // au CombatManager plus
+    public function isAlive(): bool {
+        return $this->hp > 0;
+    }
+
 }

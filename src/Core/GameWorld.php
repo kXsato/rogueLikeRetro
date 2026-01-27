@@ -15,6 +15,7 @@ class GameWorld {
     public Map $map;
     public Player $player;
     public array $monsters = [];
+    public array $items = [];
     public TimeManager $timeManager;
     public CombatManager $combatManager;
 

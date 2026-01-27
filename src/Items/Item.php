@@ -36,7 +36,7 @@ class Item {
     public function useOn(\App\Entities\Entity $target): string {
         if ($this->effect) {
             $this->effect->apply($target);
-            return $this->effect->getDescription();
+            return $this->effect->getDescription($target);
         }
         return "L'objet {$this->name} n'a aucun effet.";
     }

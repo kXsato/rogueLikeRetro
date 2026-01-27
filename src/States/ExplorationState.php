@@ -80,7 +80,7 @@ class ExplorationState implements State {
         // 2. Construction de l'image du jeu en mémoire
         $day = $world->timeManager->currentDay();
         $output .= "=== EXPLORATION - Jour {$day} - Tick: {$world->timeManager->currentTick()} ===\n\n";
-        $output .= $world->map->getFullFrame($world->player, $world->monsters);
+        $output .= $world->map->getFullFrame($world->player, $world->monsters, $world->items);
         
         $output .= "\n--------------------------------";
         $output .= "\nHP: {$world->player->hp} | POS: {$world->player->pos->x},{$world->player->pos->y}";

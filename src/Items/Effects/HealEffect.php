@@ -3,7 +3,6 @@
 namespace App\Items\Effects;
 
 use App\Entities\Entity;
-use PhpParser\Lexer\TokenEmulator\VoidCastEmulator;
 
 class HealEffect implements ItemEffectInterface {
     private int $amount;
@@ -17,22 +16,14 @@ class HealEffect implements ItemEffectInterface {
      * On change le retour en string pour informer le State du résultat réel
      */
     public function apply(Entity $target): void {
-        $oldHp = $target->hp;
         $target->heal($this->amount);
         
-        // Calcul du gain réel après plafonnement (maxHp)
-        $actualGain = $target->hp - $oldHp;
-
-        if ($actualGain <= 0) {
-            echo "Vos PV sont déjà au maximum !";
-        }
-
-        echo "Vous récupérez " . $actualGain . " PV.";
     }
 
-    public function getDescription(): string {
-        return "Une potion qui soigne entre 5 et 20 PV.";
-    }
+    public function getDescription(Entity $target): string {
+        $message = "La potion vous soigne de {$this->amount} points de vie.\n
+        Vous avez maintenant {$target->hp} / {$target->maxHp} points de vie.";
+        return $message;}
 
     // Optionnel : un getter pour tester la valeur
     public function getAmount(): int {

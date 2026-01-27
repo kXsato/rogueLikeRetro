@@ -17,8 +17,10 @@ class DamageEffect implements ItemEffectInterface {
         $target->addDamage($this->amount);
     }
 
-    public function getDescription(): string {
-        return "Vous obtenez {$this->amount} points de force.";
+    public function getDescription(Entity $target): string {
+        $message = "L'élixir vous donne {$this->amount} points de force.\n
+        Vous avez maintenant {$target->damage} points de force.";
+        return $message;
     }
 
     // Optionnel : un getter pour tester la valeur

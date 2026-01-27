@@ -17,8 +17,10 @@ class SpeedEffect implements ItemEffectInterface {
         $target->addSpeed($this->amount);
     }
 
-    public function getDescription(): string {
-        return "Vous obtenez {$this->amount} de point de vitesse.";
+    public function getDescription(Entity $target): string {
+        $message = "L'élixir vous donne {$this->amount} points de vitesse.\n
+        Vous avez maintenant {$target->speed} points de vitesse.";
+        return $message;
     }
 
     // Optionnel : un getter pour tester la valeur

@@ -15,5 +15,5 @@ interface ItemEffectInterface {
      * Retourne une description textuelle pour le log de combat/jeu.
      * Ex: "Vous gagnez 20 PV."
      */
-    public function getDescription(): string;
+    public function getDescription(Entity $target): string;
 }

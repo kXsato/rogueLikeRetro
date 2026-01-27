@@ -40,6 +40,7 @@ class PickItemState implements State {
                 echo "  Vous avez trouvé : \033[1m" . $this->item->name . "\033[0m\n";
                 echo "  Voulez-vous l'utiliser ? (O/N)\n\n";
                 echo "  Attention, cet objet sera supprimé même si vous ne l'utilisez pas.\n";
+                echo "  Attention, si vous ne pouvez pas dépasser les 100 points de vie.\n";
                 echo "  > ";
             } else {
                 echo "  " . $this->message . "\n\n";

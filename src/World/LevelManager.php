@@ -104,6 +104,7 @@ class LevelManager {
 
         return $monsters;
     }
+    
     public function placeItems(Map $map, int $itemCount): array {
         $items = [];
 

@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Core\Game;
-use App\States\ExplorationState;
+use App\States\GameMenuState;
 
 /**
  * Script de lancement du jeu
@@ -14,7 +14,7 @@ $game = new Game();
 $world = $game->world;
 // 2. Définition de l'état initial
 // On utilise changeState pour définir l'Exploration comme premier état actif
-$world->changeState(new ExplorationState(),$game);
+$world->changeState(new GameMenuState(),$game);
 
 // 3. Lancement de la boucle de jeu
 try {

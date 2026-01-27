@@ -3,6 +3,7 @@ namespace App\Core;
 
 use App\World\Map;
 use App\Entities\Player;
+use App\Items\Item;
 use App\Core\Position;
 use App\World\LevelManager;
 use App\Managers\TimeManager;
@@ -45,10 +46,10 @@ class GameWorld {
         $this->currentState->enter($game, $this);
     }
 
-    public function pushState(State $state, Game $game): void {
+    public function pushState(State $state, Game $game, $payload = null): void {
         $this->stateStack[] = $state;
         $this->currentState = $state;
-        $this->currentState->enter($game, $this);
+        $this->currentState->enter($game, $this, $payload);
     }
 
     public function popState(Game $game): void {
@@ -76,5 +77,22 @@ class GameWorld {
      */
     public function isWalkable(Position $pos): bool {
         return !$this->map->getTile($pos->x, $pos->y)->isObstacle;
+    }
+
+    /**
+ * Supprime un item spécifique du monde
+ */
+    public function removeItem(Item $itemToRemove): void {
+        foreach ($this->items as $key => $item) {
+            // On compare les objets (références)
+            if ($item === $itemToRemove) {
+                unset($this->items[$key]);
+                
+                // Réindexation du tableau pour éviter les trous dans les clés
+                // (Important pour les boucles for et l'affichage)
+                $this->items = array_values($this->items);
+                return;
+            }
+        }
     }
 }

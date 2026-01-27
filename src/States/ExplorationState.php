@@ -22,15 +22,30 @@ class ExplorationState implements State {
             case 'q': $newPos->x--; $moved = true; break;
             case 'd': $newPos->x++; $moved = true; break;
         }
+        foreach ($world->items as $item) {
+            if ($world->player->pos->equals($item->pos)) {
+                // On change d'état en passant l'item dans le payload
+                $world->pushState(new PickItemState(), $game, $item);
+                return;
+            }
+        }
 
         // Si le joueur a tenté de bouger
         if ($moved) {
             if ($world->map->isWalkable($newPos)) {
                 $world->player->pos = $newPos;
+
                 
                 // --- C'EST ICI QU'ON DÉCLENCHE LE TEMPS ---
                 // Le joueur a agi, donc les monstres agissent
                 $world->timeManager->nextTurn($world);
+            }
+        }
+        foreach ($world->items as $item) {
+            if ($world->player->pos->equals($item->pos)) {
+                // On "empile" l'état de ramassage
+                $world->pushState(new PickItemState($item), $game);
+                return; // On arrête l'update de l'exploration ici
             }
         }
     }

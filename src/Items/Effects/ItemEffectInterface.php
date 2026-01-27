@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Items;
+namespace App\Items\Effects;
 
 use App\Entities\Entity;
 

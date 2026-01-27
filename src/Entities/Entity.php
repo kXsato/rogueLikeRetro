@@ -38,4 +38,17 @@ abstract class Entity {
             $this->hp = $this->maxHp;
         }
     }
+
+    public function addArmor(int $amount): void {
+        $this->armor += $amount;
+    }
+    
+    public function addSpeed(int $amount): void {
+        $this->speed += $amount;
+    }
+    
+    public function addDamage(int $amount): void {
+        $this->damage += $amount;
+    }
+
 }

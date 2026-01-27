@@ -3,6 +3,10 @@
 namespace App\Factories;
 
 use App\Items\Item; // Nouveau chemin : src/Items/Item.php
+use App\Items\Effects\HealEffect;
+use App\Items\Effects\DamageEffect;
+use App\Items\Effects\ArmorEffect;
+use App\Items\Effects\SpeedEffect;
 use App\Core\Position;
 
 class ItemFactory {
@@ -19,28 +23,32 @@ class ItemFactory {
                 "Potion de Soin",
                 "\u{2719}", // ✙
                 self::CLR_HEALTH,
-                'heal'
+                'healPotion',
+                new HealEffect()
             ),
             'strength' => new Item(
                 $pos,
                 "Potion de Force",
                 "!",
                 self::CLR_STRENGTH,
-                'strength'
+                'strengthPotion',
+                new DamageEffect()
             ),
             'armor' => new Item(
                 $pos,
                 "Potion d'Armure",
                 "!",
                 self::CLR_ARMOR,
-                'armor'
+                'armorPotion',
+                new ArmorEffect()
             ),
             'speed' => new Item(
                 $pos,
                 "Potion de Rapidité",
                 "!",
                 self::CLR_SPEED,
-                'speed'
+                'speedPotion',
+                new SpeedEffect()
             ),
             default => throw new \InvalidArgumentException("Type d'item inconnu : $type")
         };

@@ -3,6 +3,7 @@
 namespace App\Items;
 
 use App\Core\Position;
+use App\Items\Effects\ItemEffectInterface;
 
 class Item {
     /**

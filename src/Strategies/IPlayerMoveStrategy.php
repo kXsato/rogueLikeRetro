@@ -4,7 +4,7 @@ namespace App\Strategies;
 use App\Entities\Player;
 use App\World\Map;
 
-interface IPlayerStrategy {
+interface IPlayerMoveStrategy {
     /**
      * @param string $direction 'z', 'q', 's', 'd'
      */

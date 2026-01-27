@@ -3,6 +3,7 @@ namespace App\World;
 
 use App\Core\Position;
 use App\Entity\Player;
+use App\Entity\Monster; // N'oublie pas l'import
 
 class Map {
     /** @var Tile[][] */
@@ -15,9 +16,6 @@ class Map {
         $this->initializeGrid();
     }
 
-    /**
-     * Remplit la grille avec du sol par défaut
-     */
     private function initializeGrid(): void {
         for ($y = 0; $y < $this->height; $y++) {
             for ($x = 0; $x < $this->width; $x++) {
@@ -36,9 +34,6 @@ class Map {
         return $this->tiles[$y][$x] ?? null;
     }
 
-    /**
-     * Vérifie si une entité peut marcher sur une position donnée
-     */
     public function isWalkable(Position $pos): bool {
         if (!$this->isInside($pos->x, $pos->y)) {
             return false;
@@ -50,31 +45,55 @@ class Map {
         return $x >= 0 && $x < $this->width && $y >= 0 && $y < $this->height;
     }
 
-   public function getWidth(): int { return $this->width; }
+    public function getWidth(): int { return $this->width; }
     public function getHeight(): int { return $this->height; }
 
     /**
-     * Génère une chaîne de caractères représentant une ligne de la map.
-     * On peut lui passer le joueur pour qu'il soit "injecté" au bon endroit.
+     * @param int $y
+     * @param Player|null $player
+     * @param Monster[] $monsters <--- Ajout du tableau de monstres
+     * @return string
      */
-    public function renderRow(int $y, ?Player $player = null): string {
+    public function renderRow(int $y, ?Player $player = null, array $monsters = []): string {
         $output = "";
         for ($x = 0; $x < $this->width; $x++) {
-            // Priorité au joueur s'il est sur cette case
+            
+            // 1. Priorité au joueur (Jaune)
             if ($player && $player->pos->x === $x && $player->pos->y === $y) {
-                $output .= "\033[1;33m" . $player->symbol . "\033[0m"; // Joueur en Jaune
+                $output .= "\033[1;33m" . $player->symbol . "\033[0m";
+                continue;
+            }
+
+            // 2. Priorité aux monstres (Rouge)
+            $monsterAtPos = null;
+            foreach ($monsters as $monster) {
+                if ($monster->pos->x === $x && $monster->pos->y === $y) {
+                    $monsterAtPos = $monster;
+                    break;
+                }
+            }
+
+            if ($monsterAtPos) {
+                $output .= "\033[1;31m" . $monsterAtPos->symbol . "\033[0m"; // Monstres en rouge
             } else {
+                // 3. Sinon, afficher la tuile
                 $output .= $this->tiles[$y][$x]->symbol;
             }
         }
         return $output;
     }
-    public function getFullFrame(Player $player): string {
-    $buffer = "";
-    for ($y = 0; $y < $this->height; $y++) {
-        // On réutilise ta logique renderRow mais on concatène
-        $buffer .= $this->renderRow($y, $player) . "\n";
+
+    /**
+     * @param Player $player
+     * @param Monster[] $monsters <--- Ajout du tableau de monstres ici aussi
+     * @return string
+     */
+    public function getFullFrame(Player $player, array $monsters = []): string {
+        $buffer = "";
+        for ($y = 0; $y < $this->height; $y++) {
+            // On passe les monstres à renderRow
+            $buffer .= $this->renderRow($y, $player, $monsters) . "\n";
+        }
+        return $buffer;
     }
-    return $buffer;
-}
 }

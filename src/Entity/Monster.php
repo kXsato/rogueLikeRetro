@@ -18,7 +18,7 @@ class Monster extends Entity {
         int $hp,
         int $damage,
         IMonsterMoveStrategy $moveStrategy,
-        IAttackStrategy $attackStrategy
+        // IAttackStrategy $attackStrategy
     ) {
         // On appelle le constructeur parent d'Entity
         parent::__construct(
@@ -30,7 +30,7 @@ class Monster extends Entity {
 
         $this->damage = $damage;
         $this->moveStrategy = $moveStrategy;
-        $this->attackStrategy = $attackStrategy;
+        // $this->attackStrategy = $attackStrategy;
     }
 
     /**

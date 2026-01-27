@@ -34,8 +34,9 @@ class ExplorationState implements State {
         $output = "\033[H\033[2J"; 
         
         // 2. Construction de l'image du jeu en mémoire
-        $output .= "=== EXPLORATION - Tick: {$world->timeManager->currentTick} ===\n\n";
-        $output .= $world->map->getFullFrame($world->player);
+        // {$world->timeManager->currentTick} 
+        $output .= "=== EXPLORATION - Tick: ===\n\n";
+        $output .= $world->map->getFullFrame($world->player, $world->monsters );
         
         $output .= "\n--------------------------------";
         $output .= "\nHP: {$world->player->hp} | POS: {$world->player->pos->x},{$world->player->pos->y}";

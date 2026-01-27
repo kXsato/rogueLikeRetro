@@ -2,8 +2,8 @@
 namespace App\Entity;
 
 use App\Core\Position;
-use App\Entity\Strategies\IPlayerStrategy;
-use App\Entity\Strategies\ClassicMoveStrategy;
+use App\Strategies\IPlayerStrategy;
+use App\Strategies\ClassicMoveStrategy;
 
 class Player extends Entity {
     /**
@@ -16,7 +16,7 @@ class Player extends Entity {
         parent::__construct(
             pos: $pos,
             name: $name,
-            symbol: "👤",
+            symbol: "P",
             hp: 100,
             armor: 5,
             lvl: 1,

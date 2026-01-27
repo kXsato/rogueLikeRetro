@@ -2,6 +2,7 @@
 namespace App\World;
 
 use App\Core\Position;
+use App\Factories\MonsterFactory;
 
 class LevelManager {
     // Symboles Extended ASCII
@@ -10,8 +11,13 @@ class LevelManager {
     private const SYM_FLOOR      = "\u{00B7}"; // · - Sol (middle dot)
 
     private static ?LevelManager $instance = null;
+    private MonsterFactory $monsterFactory;
 
-    private function __construct() {}
+    // Constructeur privé pour le Singleton
+    private function __construct() {
+        // Initialisation de la factory interne
+        $this->monsterFactory = new MonsterFactory();
+    }
 
     public static function getInstance(): self {
         if (self::$instance === null) {
@@ -21,28 +27,22 @@ class LevelManager {
     }
 
     /**
-     * Génère un niveau en utilisant l'algorithme Drunkard's Walk optimisé.
-     * * @param int $width Largeur de la map
-     * @param int $height Hauteur de la map
-     * @param float $fillPercent Pourcentage de vide souhaité (0.35 = 35%)
-     * @return Map
+     * Génère un niveau complet avec Map et Monstres.
      */
     public function generateLevel(int $width, int $height, float $fillPercent = 0.38): Map {
         $map = new Map($width, $height);
 
-        // 1. Initialisation : On remplit tout de murs en marquant les bords
+        // 1. Initialisation : On remplit tout de murs
         $this->initializeSolidMap($map, $width, $height);
 
-        // 2. Configuration de l'ivrogne
+        // 2. Configuration de l'ivrogne (Drunkard's Walk)
         $targetFloorCount = (int)($width * $height * $fillPercent);
         $currentFloorCount = 0;
         
-        // Point de départ au centre
         $cx = (int)($width / 2);
         $cy = (int)($height / 2);
 
-        // Paramètres de mouvement (Inertie)
-        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]]; // Bas, Haut, Droite, Gauche
+        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
         $lastDir = $directions[array_rand($directions)];
         $stepsInSameDir = 0;
 
@@ -50,30 +50,23 @@ class LevelManager {
         while ($currentFloorCount < $targetFloorCount) {
             $currentTile = $map->getTile($cx, $cy);
 
-            // On creuse uniquement si c'est un mur intérieur
             if ($currentTile->isObstacle && $currentTile->symbol === self::SYM_INNER_WALL) {
                 $map->setTile($cx, $cy, new Tile(new Position($cx, $cy), false, self::SYM_FLOOR));
                 $currentFloorCount++;
             }
 
-            // --- GESTION DE L'INERTIE ---
-            // On change de direction après un nombre de pas aléatoire (entre 1 et 4)
             if ($stepsInSameDir >= mt_rand(1, 4)) {
                 $lastDir = $directions[array_rand($directions)];
                 $stepsInSameDir = 0;
             }
 
-            // On avance
             $cx += $lastDir[0];
             $cy += $lastDir[1];
             $stepsInSameDir++;
 
-            // --- GESTION DES BORDURES (REBOND) ---
-            // On empêche l'ivrogne de toucher ou de creuser la bordure extérieure (index 0 et max)
             if ($cx <= 1 || $cx >= $width - 2 || $cy <= 1 || $cy >= $height - 2) {
                 $cx = max(1, min($width - 2, $cx));
                 $cy = max(1, min($height - 2, $cy));
-                // Changement de direction immédiat après collision
                 $lastDir = $directions[array_rand($directions)];
                 $stepsInSameDir = 0;
             }
@@ -83,20 +76,60 @@ class LevelManager {
     }
 
     /**
-     * Remplit la map de murs et définit la bordure extérieure.
+     * Place les entités (1 Boss Orc et 2 à 5 Slimes) sur les cases de sol.
+     * @return Entity[] Liste des monstres créés
      */
+    public function placeEntities(Map $map, int $level): array {
+        $monsters = [];
+
+        // 1. Placer le BOSS (Orc)
+        $monsters[] = $this->monsterFactory->createMonster(
+            'orc', 
+            $this->getRandomFreePosition($map), 
+            $level + 2
+        );
+
+        // 2. Placer entre 2 et 5 Slimes
+        $slimeCount = rand(2, 5);
+        for ($i = 0; $i < $slimeCount; $i++) {
+            $monsters[] = $this->monsterFactory->createMonster(
+                'slime', 
+                $this->getRandomFreePosition($map), 
+                $level
+            );
+        }
+
+        return $monsters;
+    }
+
+    /**
+     * Trouve une position vide (SYM_FLOOR) aléatoire sur la map.
+     */
+    private function getRandomFreePosition(Map $map): Position {
+        $maxAttempts = 200;
+        $attempt = 0;
+
+        while ($attempt < $maxAttempts) {
+            $x = rand(1, $map->getWidth() - 2);
+            $y = rand(1, $map->getHeight() - 2);
+            
+            if (!$map->getTile($x, $y)->isObstacle) {
+                return new Position($x, $y);
+            }
+            $attempt++;
+        }
+
+        // Sécurité : retourne le centre si aucune place n'est trouvée
+        return new Position((int)($map->getWidth() / 2), (int)($map->getHeight() / 2));
+    }
+
     private function initializeSolidMap(Map $map, int $width, int $height): void {
         for ($y = 0; $y < $height; $y++) {
             for ($x = 0; $x < $width; $x++) {
                 $isEdge = ($x === 0 || $x === $width - 1 || $y === 0 || $y === $height - 1);
-                
                 $symbol = $isEdge ? self::SYM_OUTER_WALL : self::SYM_INNER_WALL;
                 
-                $map->setTile($x, $y, new Tile(
-                    new Position($x, $y), 
-                    true, // Tout est obstacle au début
-                    $symbol
-                ));
+                $map->setTile($x, $y, new Tile(new Position($x, $y), true, $symbol));
             }
         }
     }

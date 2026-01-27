@@ -12,6 +12,7 @@ class GameWorld {
     // Composants de la simulation
     public Map $map;
     public Player $player;
+    public array $monsters = [];
     // public TimeManager $timeManager;
     // public CombatManager $combatManager;
 
@@ -20,9 +21,11 @@ class GameWorld {
     private ?State $currentState = null;
 
     public function __construct() {
+        $levelManager = LevelManager::getInstance();
         // Initialisation via les Managers/Factories
-        $this->map = LevelManager::getInstance()->generateLevel(40, 15);
+        $this->map = $levelManager->generateLevel(40, 15);
         $this->player = new Player(new Position(20, 7), "Héros");
+        $this->monsters = $levelManager->placeEntities($this->map, 1);
         
         // $this->timeManager = new TimeManager();
         // $this->combatManager = new CombatManager();

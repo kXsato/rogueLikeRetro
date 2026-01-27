@@ -1,5 +1,5 @@
 <?php
-namespace App\Entity\Strategies;
+namespace App\Strategies;
 
 use App\Entity\Player;
 use App\World\Map;

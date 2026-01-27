@@ -25,6 +25,11 @@ class ExplorationState implements State {
             case 'q': $newPos->x--; $moved = true; break;
             case 'd': $newPos->x++; $moved = true; break;
         }
+        // Dans ExplorationState.php ou dans la boucle principale
+        if ($world->player->hp <= 0) {
+            // On passe le nombre de jours survécus en payload
+            $world->pushState(new \App\States\GameOverState(), $game, $world->timeManager);
+        }
         foreach ($world->items as $item) {
             if ($world->player->pos->equals($item->pos)) {
                 // On change d'état en passant l'item dans le payload
@@ -56,6 +61,7 @@ class ExplorationState implements State {
                 $world->timeManager->nextTurn($world);
             }
         }
+        
         foreach ($world->items as $item) {
             if ($world->player->pos->equals($item->pos)) {
                 // On "empile" l'état de ramassage

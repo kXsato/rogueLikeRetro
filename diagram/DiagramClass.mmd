@@ -1,6 +1,14 @@
 classDiagram
-    %% --- CORE ENGINE ---
+    %% --- CORE ENGINE (Hardware/OS Layer) ---
     class Game {
+      - running : bool
+      - world : GameWorld
+      + run()
+      + stop()
+    }
+
+    %% --- SIMULATION LAYER (The Brain) ---
+    class GameWorld {
       - running : bool
       - world : GameWorld
       + run()
@@ -21,10 +29,22 @@ classDiagram
       + changeState(nextState, game, payload)
       + pushState(state, game)
       + popState(game)
+      - timeManager : TimeManager
+      + update(game, dt)
+      + render()
+      + handleInput(game, event)
+      + changeState(nextState, game, payload)
+      + pushState(state, game)
+      + popState(game)
     }
 
     class State {
       <<interface>>
+      + enter(game, world, payload?)
+      + exit(game, world)
+      + update(game, world, dt)
+      + render(world)
+      + handleInput(game, world, event)
       + enter(game, world, payload?)
       + exit(game, world)
       + update(game, world, dt)
@@ -37,17 +57,25 @@ classDiagram
         +handleInput(game, world, event)
         -tryMove(world, dx, dy)
         -checkInteractions(world, newPos)
+        +update(game, world, dt)
+        +handleInput(game, world, event)
+        -tryMove(world, dx, dy)
+        -checkInteractions(world, newPos)
     }
+
 
     class CombatState {
         - enemy : Monster
         - rewards : Item[]
         + update(game, world, dt)
         + handleInput(game, world, event)
+        + update(game, world, dt)
+        + handleInput(game, world, event)
         + startCombat(player, enemy)
         + applyRewards(player)
     }
 
+    %% --- DATA OBJECTS ---
     %% --- DATA OBJECTS ---
     class Position {
         +int x
@@ -72,6 +100,7 @@ classDiagram
         +isWalkable(pos: Position) bool
         +addItem(item: Item, pos: Position)
         +getItemAt(pos: Position) Item
+        +renderRow(y, player) string
         +renderRow(y, player) string
     }
 
@@ -164,7 +193,7 @@ classDiagram
         +isDay() bool
     }
 
-    %% --- RELATIONS ---
+    %% --- RELATIONS MISES À JOUR ---
     
     Game "1" *-- "1" GameWorld
     GameWorld "1" -- "*" State

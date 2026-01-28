@@ -40,12 +40,13 @@ class GameOverState implements State {
         $input = strtolower(trim($event));
 
         if ($input === 'o') {
-            // Logique de redémarrage : 
-            // 1. On réinitialise le monde (HP, Position, Items)
-            // $world->reset(); 
-            // 2. On revient à l'état d'exploration
-            // Note: On utilise popState ou changeState selon ton StateManager
-            // $game->stateManager->popState(); 
+            // Relancer une partie :
+            // 1. On recrée un nouveau monde propre
+            $newWorld = new GameWorld();
+            $game->world = $newWorld;
+
+            // 2. On renvoie le joueur vers le menu principal
+            $newWorld->changeState(new GameMenuState(), $game);
         } elseif ($input === 'n') {
             // On quitte le jeu
             exit("\nMerci d'avoir joué !\n");

@@ -58,7 +58,7 @@ class ExplorationState implements State {
                 $world->player->pos = $newPos;
 
                 // Le joueur a agi, donc les monstres agissent
-                $world->timeManager->nextTurn($world);
+                $world->timeManager->nextTurn($world, $game);
             }
         }
         

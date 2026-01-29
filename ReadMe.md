@@ -62,7 +62,7 @@ Pour démarrer l'aventure dans votre console :
 
 ```Bash
 
-docker compose exec game php bin/game.php
+docker compose run --rm game
 ```
 
 ## Commandes de jeu :

@@ -7,6 +7,12 @@ use App\Core\GameWorld;
 
 class TimeManager {
     private int $turnCount = 0;
+    
+    /**
+     * Garde une trace du dernier jour pour lequel les événements
+     * (comme le spawn des Boss) ont été déclenchés.
+     */
+    private int $lastProcessedDay = 1;
 
     public function currentTick() : int {
         return $this->turnCount;
@@ -20,8 +26,23 @@ class TimeManager {
     }
 
     public function currentHour(): int {
-    return $this->turnCount % 24;
-}
+        return $this->turnCount % 24;
+    }
+
+    /**
+     * Vérifie si le jour vient de changer.
+     * Retourne true une seule fois au passage à un nouveau jour.
+     */
+    public function hasDayChanged(): bool {
+        $currentDay = $this->currentDay();
+
+        if ($currentDay > $this->lastProcessedDay) {
+            $this->lastProcessedDay = $currentDay;
+            return true;
+        }
+
+        return false;
+    }
 
     /**
      * Cette méthode est appelée après chaque action valide du joueur.
@@ -32,11 +53,10 @@ class TimeManager {
 
         // 1. Faire bouger tous les monstres
         foreach ($world->monsters as $monster) {
-            // On vérifie si le monstre est encore en vie avant de le faire agir
             if ($monster->hp > 0) {
+                // Utilise la stratégie définie (Dijkstra pour le Boss, Random pour les autres)
                 $monster->performMove($world->player, $world->map);
 
-                // Si après son mouvement il arrive sur le joueur, on bascule en mode combat
                 if ($monster->pos->x === $world->player->pos->x
                     && $monster->pos->y === $world->player->pos->y
                 ) {
@@ -45,8 +65,5 @@ class TimeManager {
                 }
             }
         }
-
-        // 2. Optionnel : Gérer la régénération du joueur ou les effets de poison, etc.
     }
-
 }

@@ -14,7 +14,7 @@ $game = new Game();
 $world = $game->world;
 // 2. Définition de l'état initial
 // On utilise changeState pour définir l'Exploration comme premier état actif
-$world->changeState(new GameMenuState(),$game);
+$game->changeState(new GameMenuState());
 
 // 3. Lancement de la boucle de jeu
 try {

@@ -35,7 +35,7 @@ class GameMenuState implements State {
             case '1':
                 // On lance l'exploration
                 // On utilise pushState(State, Game, Payload) comme convenu
-                $world->pushState(new ExplorationState(), $game);
+                $game->pushState(new ExplorationState());
                 break;
             case 'q':
                 exit("\nÀ bientôt !\n");

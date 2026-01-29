@@ -50,7 +50,7 @@ class RandomMoveStrategy implements IMonsterMoveStrategy {
     }
 
     /**
-     * Logique simplifiée pour se rapprocher sans Dijkstra (ligne droite)
+     * Logique simplifiée pour se rapprocher (ligne droite)
      */
     private function moveCloser(Monster $monster, Player $player, Map $map): void {
         $dx = $player->pos->x <=> $monster->pos->x; // Retourne -1, 0 ou 1

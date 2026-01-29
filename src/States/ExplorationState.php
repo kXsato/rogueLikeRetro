@@ -6,6 +6,7 @@ use App\Core\Game;
 use App\Core\GameWorld;
 use App\Core\Position;
 use App\Entities\Monster;
+use App\World\LevelManager; // Nécessaire pour appeler placeBoss
 
 class ExplorationState implements State {
     
@@ -13,17 +14,16 @@ class ExplorationState implements State {
     public function exit(Game $game, GameWorld $world): void {}
 
     public function handleInput(Game $game, GameWorld $world, string $event): void {
+        $rawInput = $event;
         $input = strtolower(trim($event));
         
-        // 1. Quitter le jeu
-        if ($input === 'Q') {
+        if ($rawInput === "\x1b") {
             exit("\nPartie terminée.\n");
         }
 
         $moved = false;
         $newPos = clone $world->player->pos;
 
-        // 2. Déterminer la nouvelle position
         switch ($input) {
             case 'z': $newPos->y--; $moved = true; break;
             case 's': $newPos->y++; $moved = true; break;
@@ -31,9 +31,7 @@ class ExplorationState implements State {
             case 'd': $newPos->x++; $moved = true; break;
         }
 
-        // 3. Si le joueur a tenté de bouger
         if ($moved) {
-            // Vérifier les collisions avec les monstres
             $targetMonster = null;
             foreach ($world->monsters as $monster) {
                 if ($monster->pos->equals($newPos) && $monster->isAlive()) {
@@ -43,50 +41,54 @@ class ExplorationState implements State {
             }
 
             if ($targetMonster !== null) {
-                // Combat : on change d'état (on passe le monstre en payload)
                 $game->pushState(new CombatState($targetMonster), $targetMonster);
             } elseif ($world->isWalkable($newPos)) {
-                // Déplacement autorisé
                 $world->player->pos = $newPos;
 
-                // Le temps avance uniquement si le joueur a bougé
+                // Le temps avance, ce qui peut déclencher un changement de jour
                 $world->timeManager->nextTurn($world);
             }
         }
-
-        // 4. Post-déplacement : Vérifier les déclencheurs (Mort ou Item)
         
-        // Check Mort
+        // Vérification des états après mouvement
         if ($world->player->hp <= 0) {
-            // On envoie le monde en payload pour que l'écran de fin lise les jours/heures
             $game->pushState(new \App\States\GameOverState(), $world);
             return;
         }
 
-        // Check Item au sol
         foreach ($world->items as $item) {
             if ($world->player->pos->equals($item->pos)) {
-                // On empile le menu de ramassage
                 $game->pushState(new PickItemState(), $item);
                 return; 
-            }
-        }
-        //Check si monstre sur la même case
-        foreach ($world->monsters as $i => $monster) {
-            if ($world->player->pos->equals($monster->pos) && $monster->isAlive()) {
-                // On empile l'état de combat
-                $game->pushState(new CombatState($monster), $monster);
-                return;
             }
         }
     }
 
     public function update(Game $game, GameWorld $world, int $dt): void {
-        // La simulation peut tourner ici si nécessaire (ex: régénération passive)
+    // --- LOGIQUE DE CHANGEMENT DE JOUR ---
+    // On vérifie si le TimeManager signale un nouveau jour
+    if ($world->timeManager->hasDayChanged()) {
+        $currentDay = $world->timeManager->currentDay();
+        
+        // On utilise l'antislash ou l'import pour LevelManager
+        $levelManager = \App\World\LevelManager::getInstance();
+
+        // On demande au LevelManager de générer les boss du jour sur la map ACTUELLE
+        $newBosses = $levelManager->placeBoss($world->map, $currentDay);
+
+        if (!empty($newBosses)) {
+            // On injecte le/les boss dans la liste des monstres sans vider les autres
+            $world->monsters = array_merge($world->monsters, $newBosses);
+        }
     }
 
+    // IMPORTANT : On retire la boucle foreach ($world->monsters as $monster) d'ici !
+    // Le mouvement des monstres est déjà géré par $world->timeManager->nextTurn($world)
+    // qui est appelé dans ton handleInput.
+}
+
     public function render(GameWorld $world): void {
-        $output = "\033[H\033[2J"; // Nettoyage complet
+        $output = "\033[H\033[2J"; 
         
         $day = $world->timeManager->currentDay();
         $tick = $world->timeManager->currentTick();

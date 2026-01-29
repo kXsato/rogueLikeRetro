@@ -10,5 +10,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# On ne copie rien ici pour laisser le volume docker-compose gérer le code en direct
-CMD ["php", "bin/game.php"]
+COPY composer.json composer.lock* ./
+RUN composer install --no-dev --optimize-autoloader
+
+COPY . .
+
+ENTRYPOINT ["php", "bin/game.php"]

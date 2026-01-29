@@ -2,8 +2,8 @@
 
 namespace App\Managers;
 
+use App\Core\Game;
 use App\Core\GameWorld;
-use App\Systems\CombatManager;
 
 class TimeManager {
     private int $turnCount = 0;
@@ -46,8 +46,9 @@ class TimeManager {
 
     /**
      * Cette méthode est appelée après chaque action valide du joueur.
+     * Elle fait agir les monstres et peut déclencher un combat.
      */
-    public function nextTurn(GameWorld $world): void {
+    public function nextTurn(GameWorld $world, Game $game): void {
         $this->turnCount++;
 
         // 1. Faire bouger tous les monstres
@@ -58,13 +59,9 @@ class TimeManager {
 
                 if ($monster->pos->x === $world->player->pos->x
                     && $monster->pos->y === $world->player->pos->y
-                    && isset($world->combatManager)
                 ) {
-                    $result = $world->combatManager->resolveAttack($monster, $world->player, day: $this->currentDay());
-
-                    foreach ($result->messages as $msg) {
-                        echo $msg . PHP_EOL;
-                    }
+                    $world->changeState(new \App\States\CombatState($monster), $game);
+                    return; // On arrête la boucle : le combat prend le relais
                 }
             }
         }

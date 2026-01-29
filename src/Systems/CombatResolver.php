@@ -16,7 +16,7 @@ final class CombatResolver
         // 2. Scaling de difficulté (uniquement si c'est un Monstre qui attaque)
         if ($attacker instanceof Monster) {
             $multiplier = DifficultyScaler::damageMultiplierForDay($day);
-            $rawDamage = (int) round($rawDamage * $multiplier);
+            $rawDamage  = (int) round($rawDamage * $multiplier);
         }
 
         // 3. Réduction par l'armure
@@ -25,7 +25,7 @@ final class CombatResolver
         // 4. Application des dégâts
         $defender->hp = max(0, $defender->hp - $finalDamage);
 
-        $killed = $defender->hp <= 0;
+        $killed    = $defender->hp <= 0;
         $expGained = 0;
 
         // 5. Gestion de l'XP en cas de mort

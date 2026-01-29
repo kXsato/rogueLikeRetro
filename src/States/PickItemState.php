@@ -12,17 +12,21 @@ class PickItemState implements State {
     private string $message = "";
     private ?Item $item = null;
 
-    public function enter(Game $game, $manager, $payload = null): void {
+    /**
+     * L'item est reçu via le payload lors du pushState dans Game.
+     */
+    public function enter(Game $game, GameWorld $world, $payload = null): void {
         if ($payload instanceof Item) {
             $this->item = $payload;
         }
     }
 
+    public function exit(Game $game, GameWorld $world): void {}
+
     public function update(Game $game, GameWorld $world, int $dt): void {}
 
     public function render(GameWorld $world): void {
-        // --- LE FIX RADICAL ---
-        // Si l'item est null (premier try raté), on scanne le sol
+        // Sécurité : si le payload a échoué, on tente de récupérer l'item sous le joueur
         if ($this->item === null) {
             foreach ($world->items as $mapItem) {
                 if ($mapItem->pos->equals($world->player->pos)) {
@@ -39,15 +43,14 @@ class PickItemState implements State {
             if ($this->step === 1) {
                 echo "  Vous avez trouvé : \033[1m" . $this->item->name . "\033[0m\n";
                 echo "  Voulez-vous l'utiliser ? (O/N)\n\n";
-                echo "  Attention, cet objet sera supprimé même si vous ne l'utilisez pas.\n";
-                echo "  Attention, si vous ne pouvez pas dépasser les 100 points de vie.\n";
+                echo "  [Note] : L'objet sera consommé dans tous les cas.\n";
+                echo "  [Note] : Vos points de vie sont plafonnés à {$world->player->maxHp}.\n\n";
                 echo "  > ";
             } else {
                 echo "  " . $this->message . "\n\n";
                 echo "  [Appuyez sur Entrée pour continuer]";
             }
         } else {
-            // Sécurité si vraiment il n'y a rien au sol
             echo "  Aucun objet n'a été détecté ici...\n";
             echo "  [Appuyez sur Entrée pour quitter]";
         }
@@ -56,21 +59,23 @@ class PickItemState implements State {
     public function handleInput(Game $game, GameWorld $world, string $event): void {
         $input = strtolower(trim($event));
 
-        // Si l'item a été trouvé par le render, on peut l'utiliser ici
         if ($this->step === 1 && $this->item) {
             if ($input === 'o') {
+                // Utilisation de l'objet (useOn doit retourner le message de HealEffect)
                 $res = $this->item->useOn($world->player);
                 $this->message = "Résultat : " . $res;
+                
+                // On retire l'item du monde
                 $world->removeItem($this->item);
                 $this->step = 2;
             } elseif ($input === 'n') {
-                $world->popState($game);
+                // On retire quand même l'objet du sol comme demandé et on quitte
                 $world->removeItem($this->item);
+                $game->popState();
             }
         } elseif ($this->step === 2 || ($this->item === null && $event === "")) {
-             $world->popState($game);
+            // Retour à l'exploration
+            $game->popState();
         }
     }
-
-    public function exit(Game $game, GameWorld $world): void {}
 }

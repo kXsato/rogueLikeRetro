@@ -15,8 +15,8 @@ class GameOverState implements State {
      * On reçoit le nombre de jours via le payload
      */
     public function enter(Game $game, $manager, $payload = null): void {
-        $this->daysSurvived = $payload->currentDay();
-        $this->hoursSurvived = $payload->currentHour();
+        $this->daysSurvived = $payload->timeManager->currentDay();
+        $this->hoursSurvived = $payload->timeManager->currentHour();
         $this->message = "Félicitations ! Vous avez survécu " . $this->daysSurvived . " jours et " . $this->hoursSurvived . " heures.";
     }
 
@@ -36,24 +36,28 @@ class GameOverState implements State {
         echo "  > ";
     }
 
-    public function handleInput(Game $game, GameWorld $world, string $event): void {
-        $input = strtolower(trim($event));
+   public function handleInput(Game $game, GameWorld $world, string $event): void {
+    $input = strtolower(trim($event));
 
-        if ($input === 'o') {
-            // Relancer une partie :
-            // 1. On recrée un nouveau monde propre
-            $newWorld = new GameWorld();
-            $game->world = $newWorld;
+    if ($input === 'o') {
+       // 1. On crée un monde totalement neuf (nouvelle map, nouveaux items/monstres)
+        $newWorld = new GameWorld();
+        
+        // 2. On injecte ce nouveau monde dans le moteur de jeu
+        $game->setWorld($newWorld);
 
-            // 2. On renvoie le joueur vers le menu principal
-            $newWorld->changeState(new GameMenuState(), $game);
-        } elseif ($input === 'n') {
-            // On quitte le jeu
-            exit("\nMerci d'avoir joué !\n");
-        }
+        // 3. On bascule sur le menu principal ou l'exploration
+        // Le prochain état utilisera automatiquement le nouveau world
+        $game->changeState(new GameMenuState());
+    } elseif ($input === 'n') {
+        // On quitte proprement
+        echo "\nMerci d'avoir joué ! À bientôt.\n";
+        exit(0);
     }
+}
 
     public function exit(Game $game, GameWorld $world): void {
         // Nettoyage avant de recommencer
     }
+   
 }

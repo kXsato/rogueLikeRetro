@@ -71,6 +71,14 @@ class ExplorationState implements State {
                 return; 
             }
         }
+        //Check si monstre sur la même case
+        foreach ($world->monsters as $i => $monster) {
+            if ($world->player->pos->equals($monster->pos) && $monster->isAlive()) {
+                // On empile l'état de combat
+                $game->pushState(new CombatState($monster), $monster);
+                return;
+            }
+        }
     }
 
     public function update(Game $game, GameWorld $world, int $dt): void {

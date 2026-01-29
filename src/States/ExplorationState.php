@@ -46,7 +46,7 @@ class ExplorationState implements State {
                 $world->player->pos = $newPos;
 
                 // Le temps avance, ce qui peut déclencher un changement de jour
-                $world->timeManager->nextTurn($world);
+                $world->timeManager->nextTurn($world, $game);
             }
         }
         

@@ -1,10 +1,12 @@
 <?php
 namespace App\World;
 
+use App\Core\GameWorld;
 use App\Core\Position;
+use App\Entities\Boss;
 use App\Factories\MonsterFactory;
 use App\Factories\ItemFactory;
-use App\Factories\BossFactory; // Ajout de la factory Boss
+use App\Factories\BossFactory;
 
 class LevelManager {
     // Symboles Extended ASCII
@@ -72,27 +74,92 @@ class LevelManager {
     }
 
     /**
-    * Définit manuellement quels jours les Boss apparaissent.
-    * Exemple : Jour 1 (tuto), Jour 5 (premier palier), Jour 10, etc.
-    */
+     * Définit manuellement quels jours les Boss apparaissent.
+     */
     private const BOSS_DAYS = [1, 5, 10, 15, 20, 30];
+
+    public static function isBossDay(int $day): bool {
+        return in_array($day, self::BOSS_DAYS, true);
+    }
+
+    /** Nombre minimum de monstres (hors boss) à maintenir. */
+    private const MIN_MONSTERS = 3;
+    /** Nombre minimum d'items à maintenir. */
+    private const MIN_ITEMS = 5;
+
+    /**
+     * Maintient un nombre minimum de monstres, d'items et un boss (les jours prévus).
+     * À appeler quand le jour change.
+     */
+    public function replenish(GameWorld $world): void {
+        $map = $world->map;
+        $day = $world->timeManager->currentDay();
+        $occupied = $this->getOccupiedPositions($world);
+
+        // Monstres normaux (slimes) : au moins MIN_MONSTERS
+        $aliveMonsters = array_filter($world->monsters, fn($m) => $m->hp > 0);
+        $normalMonsters = array_filter($aliveMonsters, fn($m) => !$m instanceof Boss);
+        $toAdd = self::MIN_MONSTERS - count($normalMonsters);
+        for ($i = 0; $i < $toAdd; $i++) {
+            $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
+            $occupied[] = $pos;
+            $world->monsters[] = $this->monsterFactory->createMonster('slime', $pos, $day);
+        }
+
+        // Boss : 1 si c'est un jour de boss et qu'il n'y en a pas (vivant)
+        $hasBoss = false;
+        foreach ($aliveMonsters as $m) {
+            if ($m instanceof Boss) {
+                $hasBoss = true;
+                break;
+            }
+        }
+        if (self::isBossDay($day) && !$hasBoss) {
+            $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
+            $occupied[] = $pos;
+            $type = $this->getBossTypeForDay($day);
+            if ($type !== null) {
+                $world->monsters[] = $this->bossFactory->createBoss($type, $pos, $day);
+            }
+        }
+
+        // Items : au moins MIN_ITEMS
+        $toAddItems = self::MIN_ITEMS - count($world->items);
+        for ($i = 0; $i < $toAddItems; $i++) {
+            $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
+            $occupied[] = $pos;
+            $world->items[] = $this->itemFactory->createRandomItem($pos);
+        }
+    }
+
+    private function getOccupiedPositions(GameWorld $world): array {
+        $occupied = [$world->player->pos];
+        foreach ($world->monsters as $m) {
+            $occupied[] = $m->pos;
+        }
+        foreach ($world->items as $item) {
+            $occupied[] = $item->pos;
+        }
+        return $occupied;
+    }
+
+    private function getBossTypeForDay(int $day): ?string {
+        return match($day) {
+            1       => 'tuto',
+            5       => 'guardian',
+            10, 15  => 'echo',
+            20      => 'overlord',
+            30      => "L'arbitre",
+            default => null
+        };
+    }
 
     /**
      * Place un ou plusieurs Boss selon le jour actuel.
      */
     public function placeBoss(Map $map, int $day): array {
         $bosses = [];
-
-        // Définition manuelle du type selon le jour
-        $type = match($day) {
-            1       => 'tuto',
-            5       => 'guardian',
-            10, 15  => 'echo',
-            20      => 'overlord',
-            30      => "L'arbitre",
-            default => null // Pas de boss les autres jours
-        };
-
+        $type = $this->getBossTypeForDay($day);
         if ($type !== null) {
             $bosses[] = $this->bossFactory->createBoss($type, $this->getRandomFreePosition($map), $day);
         }
@@ -121,18 +188,35 @@ class LevelManager {
         return $items;
     }
 
-    private function getRandomFreePosition(Map $map): Position {
+    private function getRandomFreePosition(Map $map, array $excludePositions = []): Position {
         $maxAttempts = 200;
         $attempt = 0;
         while ($attempt < $maxAttempts) {
             $x = rand(1, $map->getWidth() - 2);
             $y = rand(1, $map->getHeight() - 2);
-            if (!$map->getTile($x, $y)->isObstacle) {
+            if (!$map->getTile($x, $y)->isObstacle && !$this->positionInList($x, $y, $excludePositions)) {
                 return new Position($x, $y);
             }
             $attempt++;
         }
         return new Position((int)($map->getWidth() / 2), (int)($map->getHeight() / 2));
+    }
+
+    private function positionInList(int $x, int $y, array $positions): bool {
+        foreach ($positions as $p) {
+            if ($p instanceof Position && $p->x === $x && $p->y === $y) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Retourne une position libre sur la map (sol, non occupée).
+     * Utilisé par GameWorld pour le respawn.
+     */
+    public function getRandomFreePositionForSpawn(Map $map, array $excludePositions): Position {
+        return $this->getRandomFreePosition($map, $excludePositions);
     }
 
     private function initializeSolidMap(Map $map, int $width, int $height): void {

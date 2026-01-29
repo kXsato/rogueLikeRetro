@@ -51,6 +51,14 @@ class GameWorld {
     }
 
     /**
+     * Maintient un nombre minimum de monstres, d'items et un boss (jours prévus).
+     * Appelé à chaque changement de jour.
+     */
+    public function replenishMonstersAndItems(): void {
+        LevelManager::getInstance()->replenish($this);
+    }
+
+    /**
      * Supprime un item ramassé
      */
     public function removeItem(Item $itemToRemove): void {

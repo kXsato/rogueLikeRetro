@@ -10,6 +10,10 @@ class CombatState implements State
 {
     private ?Monster $enemy = null;
     private array $combatLog = [];
+    /** Combat terminé : on affiche le résultat et on attend une touche. */
+    private bool $combatEnded = false;
+    /** true = joueur a gagné, false = joueur a perdu. */
+    private bool $playerWon = false;
 
     /**
      * L'ennemi est désormais injecté via le payload lors du pushState.
@@ -26,31 +30,41 @@ class CombatState implements State
 
     public function handleInput(Game $game, GameWorld $world, string $event): void
     {
-        $input = strtolower(trim($event));
-        if (!$this->enemy) return;
+        // Combat terminé : n'importe quelle touche pour continuer
+        if ($this->combatEnded) {
+            if ($this->playerWon) {
+                $game->popState();
+            } else {
+                $game->pushState(new GameOverState(), $world);
+            }
+            return;
+        }
+
+        $input = $event !== '' ? strtolower(trim($event)) : '';
+        if (!$this->enemy) {
+            return;
+        }
 
         $day = $world->timeManager->currentDay();
 
         if ($input === 'a') {
-            // 1. Attaque du joueur
             $result = $world->combatManager->resolveAttack($world->player, $this->enemy, day: $day);
             $this->combatLog = array_merge($this->combatLog, $result->messages);
 
             if ($result->defenderKilled) {
                 $this->removeMonsterFromWorld($world);
-                // On utilise popState pour revenir à l'exploration
-                $game->popState();
+                $this->combatEnded = true;
+                $this->playerWon = true;
                 return;
             }
 
-            // 2. Riposte du monstre
             if ($this->enemy->isAlive()) {
                 $counter = $world->combatManager->resolveAttack($this->enemy, $world->player, day: $day);
                 $this->combatLog = array_merge($this->combatLog, $counter->messages);
 
                 if (!$world->player->isAlive()) {
-                    // On envoie vers l'écran de Game Over
-                    $game->pushState(new GameOverState(), $world);
+                    $this->combatEnded = true;
+                    $this->playerWon = false;
                 }
             }
         } elseif ($input === 'f') {
@@ -88,14 +102,27 @@ class CombatState implements State
         $output .= "\nVOUS  : HP {$world->player->hp}/{$world->player->maxHp}";
         $output .= "\n--------------------------------\n";
 
-        // Affichage des derniers messages de combat (les 3 derniers)
-        $lastLogs = array_slice($this->combatLog, -3);
+        // Encadré résultat de combat (derniers échanges)
+        $output .= "\n--- Dernier tour ---\n";
+        $lastLogs = array_slice($this->combatLog, -10);
         foreach ($lastLogs as $log) {
-            $output .= "> " . $log . "\n";
+            $output .= "  " . $log . "\n";
+        }
+        if (empty($this->combatLog)) {
+            $output .= "  (Appuyez sur [A] pour attaquer)\n";
         }
 
-        $output .= "\n[A] Attaquer | [F] Fuir\n";
-        $output .= "> ";
+        if ($this->combatEnded) {
+            $output .= "\n╔════════════ RÉSULTAT DU COMBAT ════════════╗\n";
+            $output .= $this->playerWon
+                ? "║  Vous avez gagné !\n"
+                : "║  Vous avez perdu...\n";
+            $output .= "╚════════════════════════════════════════════╝\n";
+            $output .= "\n  Appuyez sur une touche pour continuer.\n";
+        } else {
+            $output .= "\n[A] Attaquer | [F] Fuir | [Shift+Q] Quitter\n";
+            $output .= "> ";
+        }
 
         echo $output;
     }

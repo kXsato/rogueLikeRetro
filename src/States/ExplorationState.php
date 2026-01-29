@@ -98,7 +98,7 @@ class ExplorationState implements State {
         
         $output .= "\n--------------------------------";
         $output .= "\nHP: {$world->player->hp}/{$world->player->maxHp} | POS: {$world->player->pos->x},{$world->player->pos->y}";
-        $output .= "\n[ZQSD] Bouger | [Q] Quitter\n";
+        $output .= "\n[ZQSD] Bouger | [Shift+Q] Quitter\n";
 
         echo $output;
     }

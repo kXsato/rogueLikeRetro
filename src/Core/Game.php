@@ -11,6 +11,9 @@ class Game {
     /** @var GameWorld Contient toutes les données du monde (joueur, map, items). */
     public GameWorld $world;
 
+    /** @var bool Si false, la boucle run() s'arrête. */
+    private bool $running = true;
+
     /** @var State[] Pile des états (LIFO). Permet de superposer des menus. */
     private array $stateStack = [];
 
@@ -76,12 +79,20 @@ class Game {
      * Gère le cycle : Entrée -> Mise à jour -> Rendu.
      */
     public function run(): void {
-        while ($this->currentState !== null) {
+        while ($this->running && $this->currentState !== null) {
             $this->currentState->render($this->world);
             $input = $this->readInput();
+            if ($input === 'Q') {
+                $this->stop();
+                break;
+            }
             $this->currentState->handleInput($this, $this->world, $input);
             $this->currentState->update($this, $this->world, 1);
         }
+    }
+
+    public function stop(): void {
+        $this->running = false;
     }
 
     /**

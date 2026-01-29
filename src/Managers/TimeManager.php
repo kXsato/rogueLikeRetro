@@ -51,6 +51,11 @@ class TimeManager {
     public function nextTurn(GameWorld $world, Game $game): void {
         $this->turnCount++;
 
+        // 0. Nouveau jour : maintenir un minimum de monstres, items et boss
+        if ($this->hasDayChanged()) {
+            $world->replenishMonstersAndItems();
+        }
+
         // 1. Faire bouger tous les monstres
         foreach ($world->monsters as $monster) {
             if ($monster->hp > 0) {
@@ -60,7 +65,7 @@ class TimeManager {
                 if ($monster->pos->x === $world->player->pos->x
                     && $monster->pos->y === $world->player->pos->y
                 ) {
-                    $world->changeState(new \App\States\CombatState($monster), $game);
+                    $game->pushState(new \App\States\CombatState(), $monster);
                     return; // On arrête la boucle : le combat prend le relais
                 }
             }

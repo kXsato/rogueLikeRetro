@@ -31,7 +31,7 @@ class MonsterFactory {
      * Génère un monstre aléatoire pour peupler la carte
      */
     public function createRandomMonster(Position $pos, int $level): Monster {
-        $types = ['slime', 'orc'];
+        $types = ['slime'];
         return $this->createMonster($types[array_rand($types)], $pos, $level);
     }
 }

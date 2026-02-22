@@ -39,14 +39,18 @@ final class CombatResolver
             }
         }
 
-        // 6. Construction des messages de log
+        // 6. Messages : force de l'attaquant, armure du défenseur, dégâts finaux
+        $attackerForce = (int) ($attacker->damage ?? 0);
+        $defenderArmor = (int) ($defender->armor ?? 0);
+        $hpAfter = (int) $defender->hp;
         $messages = [
             "{$attacker->name} attaque {$defender->name} !",
-            "Dégâts infligés : {$finalDamage} (Armure : {$defender->armor})",
+            "  Force {$attacker->name} : {$attackerForce} − Armure {$defender->name} : {$defenderArmor} = {$finalDamage} dégâts → HP {$hpBefore} → {$hpAfter}",
         ];
 
         if ($killed) {
             $messages[] = "{$defender->name} est vaincu !";
+            $messages[] = "=== VAINQUEUR : {$attacker->name} ===";
             if ($expGained > 0) {
                 $messages[] = "{$attacker->name} gagne {$expGained} XP.";
             }
@@ -68,8 +72,8 @@ final class CombatResolver
 
     private function applyMitigation(int $damage, Entity $defender): int
     {
-        // L'armure réduit les dégâts de façon fixe (min 0)
-        $reduced = $damage - (int)$defender->armor;
-        return max(0, $reduced);
+        // Dégâts = force de l'attaquant − armure du défenseur (min 0)
+        $armor = (int) ($defender->armor ?? 0);
+        return max(0, $damage - $armor);
     }
 }

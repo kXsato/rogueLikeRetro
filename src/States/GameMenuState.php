@@ -23,7 +23,7 @@ class GameMenuState implements State {
         echo "========================================\n\n";
         
         echo "  [1] Nouvelle Partie\n";
-        echo "  [Q] Quitter\n\n";
+        echo "  [Shift+Q] Quitter\n\n";
         
         echo "  > Votre choix : ";
     }
@@ -33,13 +33,9 @@ class GameMenuState implements State {
 
         switch ($input) {
             case '1':
-                // On lance l'exploration
-                // On utilise pushState(State, Game, Payload) comme convenu
                 $game->pushState(new ExplorationState());
                 break;
-            case 'q':
-                exit("\nÀ bientôt !\n");
-                break;
+            // Shift+Q (touche Q majuscule) est géré dans Game::run() pour quitter
         }
     }
 

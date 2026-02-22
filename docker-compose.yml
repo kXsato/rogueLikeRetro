@@ -4,3 +4,5 @@ services:
     container_name: rogue_php
     tty: true
     stdin_open: true
+    volumes:
+      - .:/app

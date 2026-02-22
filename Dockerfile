@@ -10,9 +10,4 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-COPY composer.json composer.lock* ./
-RUN composer install --no-dev --optimize-autoloader
-
-COPY . .
-
-ENTRYPOINT ["php", "bin/game.php"]
+CMD ["sh", "-c", "[ ! -f vendor/autoload.php ] && composer install; exec php bin/game.php"]

@@ -16,6 +16,12 @@ class ChaseMoveStrategy implements IBossMoveStrategy {
             return;
         }
 
+        // RÈGLE 0 : Sommeil post-fuite du joueur
+        if ($monster->isCurrentlySleeping()) {
+            $monster->decrementSleep();
+            return; // Le boss dort, il ne bouge pas
+        }
+
         // RÈGLE 1 : Sommeil au démarrage (X premières heures / ticks)
         if ($currentTurn < $monster->initialIdleTicks) {
             $this->randomMove($monster, $map);

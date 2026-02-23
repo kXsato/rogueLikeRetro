@@ -115,7 +115,7 @@ class LevelManager {
             }
         }
 
-        if (self::isBossDay($day) && !$hasBoss) {
+        if (self::isBossDay($day)) {
             $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
             $occupied[] = $pos;
             $type = $this->getBossTypeForDay($day);
@@ -147,7 +147,7 @@ class LevelManager {
     private function getBossTypeForDay(int $day): ?string {
         return match($day) {
             1       => 'tuto',
-            5       => 'j5',
+            5       => 'j30',
             10, 15  => 'j10-15',
             20      => 'J20',
             30      => "j30",

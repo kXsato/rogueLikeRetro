@@ -45,7 +45,7 @@ class GameOverState implements State {
     // Affichage des statistiques de survie
     echo "\n" . $white . "DURÉE DE L'ACTIVITÉ :" . $reset . PHP_EOL;
     echo $brightRed . " > " . $daysSurvived . " JOUR(S)" . $reset . PHP_EOL;
-    echo $brightRed . " > " . $$hoursSurvived . " HEURE(S)" . $reset . PHP_EOL;
+    echo $brightRed . " > " . $hoursSurvived . " HEURE(S)" . $reset . PHP_EOL;
     
     echo "\n" . $dim . "Statut : " . $white . "NON-RECYCLABLE" . $reset . PHP_EOL;
     echo $dim . "Verdict : " . $white . "FORMATAGE INTÉGRAL EFFECTUÉ" . $reset . PHP_EOL;

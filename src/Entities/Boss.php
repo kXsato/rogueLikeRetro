@@ -15,6 +15,7 @@ class Boss extends Monster {
     // --- État interne (Compteurs) ---
     private int $huntCounter = 0;
     private int $randomCounter = 0;
+    private int $sleepCounter = 0;         // Règle 3 (Sommeil post-fuite)
 
     /**
      * Le Boss reçoit sa stratégie via le constructeur comme le Monster
@@ -59,6 +60,20 @@ class Boss extends Monster {
 
     public function shouldStartRandomPhase(): bool {
         return $this->huntCounter >= $this->huntStepsBeforeRandom;
+    }
+
+    // --- Règle 3 : Sommeil post-fuite ---
+
+    public function startSleepPhase(): void {
+        $this->sleepCounter = rand(3, 6);
+    }
+
+    public function isCurrentlySleeping(): bool {
+        return $this->sleepCounter > 0;
+    }
+
+    public function decrementSleep(): void {
+        $this->sleepCounter = max(0, $this->sleepCounter - 1);
     }
 
     /**

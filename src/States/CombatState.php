@@ -5,6 +5,7 @@ use App\Core\State;
 use App\Core\Game;
 use App\Core\GameWorld;
 use App\Entities\Monster;
+use App\Entities\Boss;
 
 class CombatState implements State
 {
@@ -69,6 +70,9 @@ class CombatState implements State
             }
         } elseif ($input === 'f') {
             $this->combatLog[] = "Vous prenez la fuite !";
+            if ($this->enemy instanceof Boss) {
+                $this->enemy->startSleepPhase();
+            }
             $game->popState();
         }
     }

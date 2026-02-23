@@ -103,10 +103,17 @@ class LevelManager {
         for ($i = 0; $i < $toAdd; $i++) {
             $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
             $occupied[] = $pos;
-            $world->monsters[] = $this->monsterFactory->createMonster('slime', $pos, $day);
+            $world->monsters[] = $this->monsterFactory->createMonster('parasites', $pos, $day);
         }
 
-        $hasBoss =array_any($aliveMonsters, fn($m) => $m instanceof Boss);
+       //$hasBoss =array_any($aliveMonsters, fn($m) => $m instanceof Boss);
+
+        foreach ($aliveMonsters as $monster) {
+            if ($monster instanceof Boss) {
+                $hasBoss = true;
+                break;
+            }
+        }
 
         if (self::isBossDay($day) && !$hasBoss) {
             $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
@@ -140,10 +147,10 @@ class LevelManager {
     private function getBossTypeForDay(int $day): ?string {
         return match($day) {
             1       => 'tuto',
-            5       => 'guardian',
-            10, 15  => 'echo',
-            20      => 'overlord',
-            30      => "L'arbitre",
+            5       => 'j5',
+            10, 15  => 'j10-15',
+            20      => 'J20',
+            30      => "j30",
             default => null
         };
     }
@@ -166,12 +173,15 @@ class LevelManager {
         $slimeCount = rand(2, 5);
         for ($i = 0; $i < $slimeCount; $i++) {
             $monsters[] = $this->monsterFactory->createMonster(
-                'slime', 
+                'parasites', 
                 $this->getRandomFreePosition($map), 
                 $level
             );
         }
         return $monsters;
+    }
+    public function getplayerspawn(Map $map): Position {
+        return $this->getRandomFreePosition($map);
     }
     
     public function placeItems(Map $map, int $itemCount): array {

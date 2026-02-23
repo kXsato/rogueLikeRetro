@@ -14,10 +14,10 @@ class MonsterFactory {
      */
     public function createMonster(string $type, Position $pos, int $level = 1): Monster {
         return match (strtolower($type)) {
-            'slime' => new Monster(
+            'parasites' => new Monster(
                 $pos,
-                "Slime visqueux",
-                "s",
+                "Parasites",
+                "»",
                 10 * $level,
                 2 * $level,
                 new RandomMoveStrategy(), // Le slime erre au hasard
@@ -31,7 +31,7 @@ class MonsterFactory {
      * Génère un monstre aléatoire pour peupler la carte
      */
     public function createRandomMonster(Position $pos, int $level): Monster {
-        $types = ['slime'];
+        $types = ['parasites'];
         return $this->createMonster($types[array_rand($types)], $pos, $level);
     }
 }

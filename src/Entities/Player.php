@@ -16,7 +16,7 @@ class Player extends Entity {
         parent::__construct(
             pos: $pos,
             name: $name,
-            symbol: "P",
+            symbol: "\033[1;33;100m@", // Un @ inversé pour le joueur
             hp: 100,
             armor: 5,
             lvl: 1,

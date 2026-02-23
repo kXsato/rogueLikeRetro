@@ -18,8 +18,8 @@ class SpeedEffect implements ItemEffectInterface {
     }
 
     public function getDescription(Entity $target): string {
-        $message = "L'élixir vous donne {$this->amount} points de vitesse.\n
-        Vous avez maintenant {$target->speed} points de vitesse.";
+        $message = "La puce vous donne {$this->amount} points de fréquence.\n
+        Vous avez maintenant {$target->speed} points de fréquence.";
         return $message;
     }
 

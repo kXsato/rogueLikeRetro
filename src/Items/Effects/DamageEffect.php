@@ -18,8 +18,8 @@ class DamageEffect implements ItemEffectInterface {
     }
 
     public function getDescription(Entity $target): string {
-        $message = "L'élixir vous donne {$this->amount} points de force.\n
-        Vous avez maintenant {$target->damage} points de force.";
+        $message = "La puce vous donne {$this->amount} point de voltage.\n
+        Vous avez maintenant {$target->damage} points de voltage.";
         return $message;
     }
 

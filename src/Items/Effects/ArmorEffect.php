@@ -17,8 +17,8 @@ class ArmorEffect implements ItemEffectInterface {
     }
 
     public function getDescription(Entity $target): string {
-        $message = "L'élixir vous donne {$this->amount} points d'armure.\n
-        Vous avez maintenant {$target->armor} points d'armure.";
+        $message = "La puce vous donne {$this->amount} points d'intégrité.\n
+        Vous avez maintenant {$target->armor} points d'intégrité.";
         return $message;
     }
 

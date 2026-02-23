@@ -1,232 +1,449 @@
 classDiagram
-    %% --- CORE ENGINE (Hardware/OS Layer) ---
-    class Game {
-      - running : bool
-      - world : GameWorld
-      + run()
-      + stop()
-    }
-
-    %% --- SIMULATION LAYER (The Brain) ---
-    class GameWorld {
-      - running : bool
-      - world : GameWorld
-      + run()
-      + stop()
-    }
-
-    %% --- SIMULATION LAYER ---
-    class GameWorld {
-      - currentState : State
-      - stateStack : List~State~
-      - player : Player
-      - map : Map
-      - combatManager : CombatManager
-      - timeManager : TimeManager
-      + update(game, dt)
-      + render()
-      + handleInput(game, event)
-      + changeState(nextState, game, payload)
-      + pushState(state, game)
-      + popState(game)
-      - timeManager : TimeManager
-      + update(game, dt)
-      + render()
-      + handleInput(game, event)
-      + changeState(nextState, game, payload)
-      + pushState(state, game)
-      + popState(game)
-    }
+    %% ========================================================
+    %% INTERFACES
+    %% ========================================================
 
     class State {
-      <<interface>>
-      + enter(game, world, payload?)
-      + exit(game, world)
-      + update(game, world, dt)
-      + render(world)
-      + handleInput(game, world, event)
-      + enter(game, world, payload?)
-      + exit(game, world)
-      + update(game, world, dt)
-      + render(world)
-      + handleInput(game, world, event)
+        <<interface>>
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
     }
 
-    class ExplorationState{
-        +update(game, world, dt)
-        +handleInput(game, world, event)
-        -tryMove(world, dx, dy)
-        -checkInteractions(world, newPos)
-        +update(game, world, dt)
-        +handleInput(game, world, event)
-        -tryMove(world, dx, dy)
-        -checkInteractions(world, newPos)
+    class IAttackStrategy {
+        <<interface>>
+        +getName() string
+        +computeBaseDamage(attacker, defender) int
     }
 
-
-    class CombatState {
-        - enemy : Monster
-        - rewards : Item[]
-        + update(game, world, dt)
-        + handleInput(game, world, event)
-        + update(game, world, dt)
-        + handleInput(game, world, event)
-        + startCombat(player, enemy)
-        + applyRewards(player)
+    class IMonsterMoveStrategy {
+        <<interface>>
+        +walkTowardPlayer(monster, player, map) void
+        +randomMove(monster, map) void
     }
 
-    %% --- DATA OBJECTS ---
-    %% --- DATA OBJECTS ---
+    class IBossMoveStrategy {
+        <<interface>>
+        +performMove(monster, player, map, currentTurn) void
+    }
+
+    class IPlayerMoveStrategy {
+        <<interface>>
+        +move(player, direction, map) void
+    }
+
+    class ItemEffectInterface {
+        <<interface>>
+        +apply(target) void
+        +getDescription(target) string
+    }
+
+    %% ========================================================
+    %% CORE
+    %% ========================================================
+
+    class Game {
+        +GameWorld world
+        -bool running
+        -array stateStack
+        -State currentState
+        +run() void
+        +stop() void
+        +pushState(state, payload) void
+        +popState() void
+        +changeState(state, payload) void
+        +setWorld(world) void
+        -readInput() string
+    }
+
+    class GameWorld {
+        +Map map
+        +Player player
+        +array monsters
+        +array items
+        +TimeManager timeManager
+        +CombatManager combatManager
+        +isWalkable(pos) bool
+        +replenishMonstersAndItems() void
+        +removeItem(item) void
+    }
+
     class Position {
         +int x
         +int y
         +equals(other) bool
-        +distanceTo(other) float
+        +distanceTo(target) float
     }
 
-    class CombatResult {
-        +int finalDamage
-        +bool isCritical
-        +bool isMiss
-        +string message
+    %% ========================================================
+    %% STATES
+    %% ========================================================
+
+    class GameMenuState {
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
     }
 
-    %% --- WORLD & MAP ---
-    class Map {
-        -width : int
-        -height : int
-        -tiles : Tile[][]
-        -itemsOnGround : Map~Position, Item~
-        +isWalkable(pos: Position) bool
-        +addItem(item: Item, pos: Position)
-        +getItemAt(pos: Position) Item
-        +renderRow(y, player) string
-        +renderRow(y, player) string
+    class IntroductionState {
+        -bool hasRendered
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
+        -playCinematic() void
     }
 
-    class Tile {
-        +Position pos
-        +bool isObstacle
-        +char symbol
+    class ExplorationState {
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
     }
 
-    %% --- ENTITIES & ACTORS ---
+    class CombatState {
+        -Monster enemy
+        -array combatLog
+        -bool combatEnded
+        -bool playerWon
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
+        -removeMonsterFromWorld(world) void
+    }
+
+    class PickItemState {
+        -int step
+        -string message
+        -Item item
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
+    }
+
+    class GameOverState {
+        -int daysSurvived
+        -int hoursSurvived
+        -string message
+        +enter(game, world, payload) void
+        +exit(game, world) void
+        +update(game, world, dt) void
+        +render(world) void
+        +handleInput(game, world, event) void
+        -playCinematic(daysSurvived, hoursSurvived) void
+    }
+
+    %% ========================================================
+    %% ENTITIES
+    %% ========================================================
+
     class Entity {
+        <<abstract>>
         +Position pos
         +string name
-        +char symbol
+        +string symbol
         +int hp
+        +int maxHp
         +int armor
         +int lvl
         +int speed
         +int damage
         +int exp
+        +isAlive() bool
+        +heal(amount) void
+        +addArmor(amount) void
+        +addSpeed(amount) void
+        +addDamage(amount) void
     }
 
     class Player {
-        +updateExp(amount: int)
+        -IPlayerMoveStrategy moveStrategy
+        +setStrategy(strategy) void
+        +executeMove(direction, map) void
+        +updateExp(amount) void
     }
 
     class Monster {
         -IMonsterMoveStrategy moveStrategy
         -IAttackStrategy attackStrategy
+        +performMove(player, map) void
+        +getAttackStrategy() IAttackStrategy
+        +setAttackStrategy(strategy) void
+        +getMoveStrategy() IMonsterMoveStrategy
     }
 
-    %% --- STRATEGIES ---
-    class IMonsterMoveStrategy {
-        <<interface>>
-        +walkTowardPlayer(monster, player, map)
-        +randomMove(monster, map)
-    }
-    
-    class IPlayerStrategy{
-        <<interface>>
-        +Move(player, direction, map)
-    }
-
-    class IAttackStrategy {
-        <<interface>>
-        +calculateAttack(attacker, defender) CombatResult
+    class Boss {
+        +int initialIdleTicks
+        +int huntStepsBeforeRandom
+        +int randomStepsDuringHunt
+        -int huntCounter
+        -int randomCounter
+        +performMove(player, map) void
+        +isCurrentlyInRandomPhase() bool
+        +startRandomPhase() void
+        +decrementRandomPhase() void
+        +incrementHuntStep() void
+        +shouldStartRandomPhase() bool
     }
 
-    class IItemEffect {
-        <<interface>>
-        +apply(target, timeManager)
+    %% ========================================================
+    %% WORLD
+    %% ========================================================
+
+    class Map {
+        -array tiles
+        -int width
+        -int height
+        +setTile(x, y, tile) void
+        +getTile(x, y) Tile
+        +isWalkable(pos) bool
+        +getWidth() int
+        +getHeight() int
+        +renderRow(y, player, monsters, items) string
+        +getFullFrame(player, monsters, items) string
     }
 
-    %% --- ITEMS ---
-    class Item {
-        +string name
-        +int amount
-        +IItemEffect effect
-        +use(target)
-    }
-
-    %% --- MANAGERS & FACTORIES ---
-    class MonsterFactory {
-        +createMonster(level): Monster
-    }
-
-    class ItemFactory {
-        +createItem(level): Item
+    class Tile {
+        -Position position
+        +bool isObstacle
+        +string symbol
+        +getPosition() Position
     }
 
     class LevelManager {
         <<Singleton>>
-        +generateMap(level): Map
-        +placeEntities(map, level)
+        -static LevelManager instance
+        -MonsterFactory monsterFactory
+        -ItemFactory itemFactory
+        -BossFactory bossFactory
+        +static getInstance() LevelManager
+        +generateLevel(width, height, fillPercent) Map
+        +static isBossDay(day) bool
+        +replenish(world) void
+        +placeBoss(map, day) array
+        +placeMonsters(map, level) array
+        +getplayerspawn(map) Position
+        +placeItems(map, itemCount) array
+        +getRandomFreePositionForSpawn(map, excludePositions) Position
     }
 
+    %% ========================================================
+    %% SYSTEMS (Combat)
+    %% ========================================================
+
     class CombatManager {
-        -resolver : CombatResolver
-        +resolveAttack(attacker, defender)
+        -CombatResolver resolver
+        -IAttackStrategy defaultStrategy
+        +resolveAttack(attacker, defender, strategy, day) CombatResult
     }
 
     class CombatResolver {
-        +resolve(attacker, defender, strategy) CombatResult
+        +resolve(attacker, defender, strategy, day) CombatResult
         -applyMitigation(damage, defender) int
     }
 
-    class TimeManager {
-        +int currentTick
-        +update()
-        +isDay() bool
+    class CombatResult {
+        +Entity attacker
+        +Entity defender
+        +string strategyName
+        +int rawDamage
+        +int finalDamage
+        +int defenderHpBefore
+        +int defenderHpAfter
+        +bool defenderKilled
+        +int expGained
+        +array messages
     }
 
-    %% --- RELATIONS MISES À JOUR ---
-    
+    class BasicAttackStrategy {
+        +getName() string
+        +computeBaseDamage(attacker, defender) int
+    }
+
+    class DifficultyScaler {
+        +static damageMultiplierForDay(day) float
+    }
+
+    %% ========================================================
+    %% MANAGERS
+    %% ========================================================
+
+    class TimeManager {
+        -int turnCount
+        -int lastProcessedDay
+        +currentTick() int
+        +currentDay() int
+        +currentHour() int
+        +hasDayChanged() bool
+        +nextTurn(world, game) void
+    }
+
+    %% ========================================================
+    %% STRATEGIES (Move)
+    %% ========================================================
+
+    class RandomMoveStrategy {
+        +walkTowardPlayer(monster, player, map) void
+        +randomMove(monster, map) void
+        -moveCloser(monster, player, map) void
+    }
+
+    class ChaseMoveStrategy {
+        +performMove(monster, player, map, currentTurn) void
+        +walkTowardPlayer(monster, player, map) void
+        +randomMove(monster, map) void
+        -calculateDijkstra(start, target, map) Position
+    }
+
+    class ClassicMoveStrategy {
+        +move(player, direction, map) void
+    }
+
+    %% ========================================================
+    %% ITEMS
+    %% ========================================================
+
+    class Item {
+        +Position pos
+        +string name
+        +string symbol
+        +string color
+        +string type
+        -ItemEffectInterface effect
+        +getColoredSymbol() string
+        +useOn(target) string
+        +getEffect() ItemEffectInterface
+        +setEffect(effect) void
+    }
+
+    class HealEffect {
+        -int amount
+        +apply(target) void
+        +getDescription(target) string
+        +getAmount() int
+    }
+
+    class DamageEffect {
+        -int amount
+        +apply(target) void
+        +getDescription(target) string
+        +getAmount() int
+    }
+
+    class ArmorEffect {
+        -int amount
+        +apply(target) void
+        +getDescription(target) string
+        +getAmount() int
+    }
+
+    class SpeedEffect {
+        -int amount
+        +apply(target) void
+        +getDescription(target) string
+        +getAmount() int
+    }
+
+    %% ========================================================
+    %% FACTORIES
+    %% ========================================================
+
+    class MonsterFactory {
+        +createMonster(type, pos, level) Monster
+        +createRandomMonster(pos, level) Monster
+    }
+
+    class BossFactory {
+        +createBoss(type, pos, day) Boss
+        -getBossConfig(type, day) array
+    }
+
+    class ItemFactory {
+        +createItem(type, pos) Item
+        +createRandomItem(pos) Item
+    }
+
+    %% ========================================================
+    %% RELATIONS
+    %% ========================================================
+
+    %% --- Core ---
     Game "1" *-- "1" GameWorld
-    GameWorld "1" -- "*" State
-    
+    Game "1" --> "*" State : stack
+
     GameWorld "1" *-- "1" Player
     GameWorld "1" *-- "1" Map
     GameWorld "1" *-- "1" CombatManager
     GameWorld "1" *-- "1" TimeManager
+    GameWorld "1" o-- "*" Monster
+    GameWorld "1" o-- "*" Item
 
-    ExplorationState ..|> State
-    CombatState ..|> State
-    
-    %% Combat & Strategy Logic
-    CombatManager "1" --> "1" CombatResolver : utilise
-    CombatResolver ..> CombatResult : génère
-    CombatResolver ..> IAttackStrategy : execute
-    CombatState "1" --> "1" CombatManager : utilise
-    CombatManager ..> Entity : modifie HP
+    %% --- States implements State ---
+    State <|.. GameMenuState
+    State <|.. IntroductionState
+    State <|.. ExplorationState
+    State <|.. CombatState
+    State <|.. PickItemState
+    State <|.. GameOverState
 
-    LevelManager ..> MonsterFactory
-    LevelManager ..> ItemFactory
-    LevelManager ..> Map
-    GameWorld ..> LevelManager
-    CombatState ..> ItemFactory
+    %% --- State références ---
+    CombatState o-- Monster
+    PickItemState o-- Item
+
+    %% --- Héritage entités ---
+    Entity <|-- Player
+    Entity <|-- Monster
+    Monster <|-- Boss
 
     Entity "1" --> "1" Position
     Tile "1" --> "1" Position
-    Map "1" *-- "*" Tile
-    Map "1" o-- "*" Item
-    
-    Entity <|-- Monster
-    Entity <|-- Player
+
+    %% --- Stratégies des entités ---
+    Player "1" --> "1" IPlayerMoveStrategy
     Monster "1" --> "1" IMonsterMoveStrategy
     Monster "1" --> "1" IAttackStrategy
-    Player "1" --> "1" IPlayerStrategy
-    Item "1" --> "1" IItemEffect
+
+    %% --- Héritage et implémentation des stratégies ---
+    IMonsterMoveStrategy <|.. IBossMoveStrategy
+    IMonsterMoveStrategy <|.. RandomMoveStrategy
+    IBossMoveStrategy <|.. ChaseMoveStrategy
+    IPlayerMoveStrategy <|.. ClassicMoveStrategy
+    IAttackStrategy <|.. BasicAttackStrategy
+
+    %% --- Combat ---
+    CombatManager "1" *-- "1" CombatResolver
+    CombatManager "1" --> "1" IAttackStrategy
+    CombatResolver ..> CombatResult : crée
+    CombatResolver ..> IAttackStrategy : utilise
+    CombatResolver ..> DifficultyScaler : utilise
+
+    %% --- World ---
+    Map "1" *-- "*" Tile
+    LevelManager ..> Map : génère
+    LevelManager ..> MonsterFactory : utilise
+    LevelManager ..> BossFactory : utilise
+    LevelManager ..> ItemFactory : utilise
+    GameWorld ..> LevelManager : utilise
+    TimeManager ..> GameWorld : met à jour
+
+    %% --- Items ---
+    Item "1" --> "0..1" ItemEffectInterface
+    ItemEffectInterface <|.. HealEffect
+    ItemEffectInterface <|.. DamageEffect
+    ItemEffectInterface <|.. ArmorEffect
+    ItemEffectInterface <|.. SpeedEffect
+
+    %% --- Factories ---
+    MonsterFactory ..> Monster : crée
+    BossFactory ..> Boss : crée
+    ItemFactory ..> Item : crée

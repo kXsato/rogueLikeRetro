@@ -22,7 +22,7 @@ class GameWorld {
         $this->combatManager = new CombatManager();
 
         $this->map = $levelManager->generateLevel(80, 24);
-        $this->player = new Player($levelManager->getplayerspawn($this->map), "Héros");
+        $this->player = new Player($levelManager->getplayerspawn($this->map), "Programme Alpha");
 
         // RÉCUPÉRATION DU JOUR
         $currentDay = $this->timeManager->currentDay();

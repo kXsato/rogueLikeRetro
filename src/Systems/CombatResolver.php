@@ -45,7 +45,7 @@ final class CombatResolver
         $hpAfter = (int) $defender->hp;
         $messages = [
             "{$attacker->name} attaque {$defender->name} !",
-            "  Force {$attacker->name} : {$attackerForce} − Armure {$defender->name} : {$defenderArmor} = {$finalDamage} dégâts → HP {$hpBefore} → {$hpAfter}",
+            "  Voltage {$attacker->name} : {$attackerForce} − Intégrité {$defender->name} : {$defenderArmor} = {$finalDamage} dégâts → HP {$hpBefore} → {$hpAfter}",
         ];
 
         if ($killed) {

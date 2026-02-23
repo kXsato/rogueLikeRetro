@@ -12,40 +12,40 @@ use App\Core\Position;
 class ItemFactory {
     // Couleurs ANSI
     private const CLR_HEALTH   = "\033[1;32m"; // Vert
-    private const CLR_STRENGTH = "\033[1;31m"; // Rouge
+    private const CLR_STRENGTH = "\033[0;33m"; // Jaune
     private const CLR_ARMOR    = "\033[1;34m"; // Bleu
-    private const CLR_SPEED    = "\033[1;33m"; // Jaune
+    private const CLR_SPEED    = "\033[1;36m"; // Cyan
 
     public function createItem(string $type, Position $pos): Item {
         return match (strtolower($type)) {
             'health' => new Item(
                 $pos,
-                "Potion de Soin",
-                "\u{2719}", // ✙
+                "Puce de vitalité",
+                "▣", // ▣
                 self::CLR_HEALTH,
                 'healPotion',
                 new HealEffect()
             ),
             'strength' => new Item(
                 $pos,
-                "Potion de Force",
-                "!",
+                "Puce de voltage",
+                "▣",
                 self::CLR_STRENGTH,
                 'strengthPotion',
                 new DamageEffect()
             ),
             'armor' => new Item(
                 $pos,
-                "Potion d'Armure",
-                "!",
+                "Puce d'intégrité",
+                "▣",
                 self::CLR_ARMOR,
                 'armorPotion',
                 new ArmorEffect()
             ),
             'speed' => new Item(
                 $pos,
-                "Potion de Rapidité",
-                "!",
+                "Puce de fréquence",
+                "▣",
                 self::CLR_SPEED,
                 'speedPotion',
                 new SpeedEffect()

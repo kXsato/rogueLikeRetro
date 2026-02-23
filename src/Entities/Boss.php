@@ -29,7 +29,7 @@ class Boss extends Monster {
         parent::__construct(
             pos: $pos,
             name: $name,
-            symbol: "B", // Symbole distinctif
+            symbol: "\033[1;35m#\033[0m", // Symbole distinctif
             hp: 100,
             damage: 20,
             moveStrategy: $moveStrategy

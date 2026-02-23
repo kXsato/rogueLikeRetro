@@ -21,8 +21,8 @@ class HealEffect implements ItemEffectInterface {
     }
 
     public function getDescription(Entity $target): string {
-        $message = "La potion vous soigne de {$this->amount} points de vie.\n
-        Vous avez maintenant {$target->hp} / {$target->maxHp} points de vie.";
+        $message = "La puce vous régénère de {$this->amount} points vitaux.\n
+        Vous avez maintenant {$target->hp} / {$target->maxHp} points de noyaux vital.";
         return $message;}
 
     // Optionnel : un getter pour tester la valeur

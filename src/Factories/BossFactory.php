@@ -44,7 +44,7 @@ class BossFactory {
         return match (strtolower($type)) {
             // BOSS J1 : Le tutoriel (Faible, lent à réagir)
             'tuto' => [
-                'name'   => "Evolution n°1 - Prototype alpha",
+                'name'   => "L'EXÉCUTEUR SYNTAXIQUE {$id}",
                 'hp'     => 50,
                 'damage' => 5,
                 'armor'  => 0,
@@ -53,8 +53,8 @@ class BossFactory {
             ],
 
             // BOSS J5 : Le Tank (Beaucoup d'armure, traque longtemps)
-            'guardian' => [
-                'name'   => "Gardien du Système {$id}",
+            'j5' => [
+                'name'   => "LA MÈRE DES DONNÉES",
                 'hp'     => 150 + ($day * 10),
                 'damage' => 10,
                 'armor'  => 8,
@@ -63,17 +63,17 @@ class BossFactory {
             ],
 
             // BOSS J10+ : L'assassin (Gros dégâts, très erratique)
-            'echo' => [
-                'name'   => "Echo n°{$id}, évolution v" . rand(1, 5),
+            'j10-15' => [
+                'name'   => "LE GRAND INDEXEUR",
                 'hp'     => 100 + ($day * 5),
                 'damage' => 25 + $day,
                 'armor'  => 2,
                 'idle'   => 2,
                 'hunt'   => 3
             ],
-            // BOSS J10+ : L'assassin (Gros dégâts, très erratique)
-            'overlord' => [
-                'name'   => "overlord",
+            // BOSS J20+ : L'assassin (Gros dégâts, très erratique)
+            'J20' => [
+                'name'   => "L'ARCHITECTE DÉCHU",
                 'hp'     => 100 + ($day * 5),
                 'damage' => 25 + $day,
                 'armor'  => 2,
@@ -81,8 +81,8 @@ class BossFactory {
                 'hunt'   => 3
             ],
             // BOSS de fin : Invinsible
-            "L'arbitre" => [
-                'name'   => "L'Arbitre",
+            "j30" => [
+                'name'   => "LA SINGULARITÉ VIDE",
                 'hp'     => 100 + ($day * 15),
                 'damage' => 40 + $day,
                 'armor'  => 20,

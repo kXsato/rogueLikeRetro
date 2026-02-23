@@ -21,7 +21,7 @@ class GameWorld {
         $this->timeManager = new TimeManager();
         $this->combatManager = new CombatManager();
 
-        $this->map = $levelManager->generateLevel(40, 15);
+        $this->map = $levelManager->generateLevel(80, 24);
         $this->player = new Player(new Position(20, 7), "Héros");
 
         // RÉCUPÉRATION DU JOUR

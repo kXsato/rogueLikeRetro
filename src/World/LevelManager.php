@@ -35,7 +35,7 @@ class LevelManager {
     /**
      * Génère la structure de la Map (Drunkard's Walk)
      */
-    public function generateLevel(int $width, int $height, float $fillPercent = 0.38): Map {
+    public function generateLevel(int $width, int $height, float $fillPercent = 0.47): Map {
         $map = new Map($width, $height);
         $this->initializeSolidMap($map, $width, $height);
 
@@ -106,14 +106,8 @@ class LevelManager {
             $world->monsters[] = $this->monsterFactory->createMonster('slime', $pos, $day);
         }
 
-        // Boss : 1 si c'est un jour de boss et qu'il n'y en a pas (vivant)
-        $hasBoss = false;
-        foreach ($aliveMonsters as $m) {
-            if ($m instanceof Boss) {
-                $hasBoss = true;
-                break;
-            }
-        }
+        $hasBoss =array_any($aliveMonsters, fn($m) => $m instanceof Boss);
+
         if (self::isBossDay($day) && !$hasBoss) {
             $pos = $this->getRandomFreePositionForSpawn($map, $occupied);
             $occupied[] = $pos;

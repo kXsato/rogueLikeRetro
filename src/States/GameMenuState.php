@@ -33,7 +33,7 @@ class GameMenuState implements State {
 
         switch ($input) {
             case '1':
-                $game->pushState(new ExplorationState());
+                $game->pushState(new IntroductionState());
                 break;
             // Shift+Q (touche Q majuscule) est géré dans Game::run() pour quitter
         }
